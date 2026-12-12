@@ -3,68 +3,144 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LKPD Simulasi Praktik SMK</title>
+  <title>LKPD Simulasi Praktik SMK - Standar T568B</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; max-width: 850px; margin: 1.5rem auto; padding: 0 1rem; }
-    .panel { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; }
-    h1 { color: #38bdf8; margin-top: 0; font-size: 1.4rem; }
-    .grid-identitas { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; margin-top: 1rem; }
-    input, select { width: 100%; padding: 0.65rem; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; font-size: 0.95rem; }
+    :root {
+      --bg-dark: #0f172a;
+      --panel-bg: #1e293b;
+      --border: #334155;
+      --accent: #38bdf8;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg-dark); color: #f8fafc; max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; line-height: 1.5; }
+    .panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    h1 { color: var(--accent); margin: 0 0 0.5rem 0; font-size: 1.45rem; }
+    h2 { font-size: 1.1rem; color: #e2e8f0; margin-top: 0; }
     
-    /* Area Simulasi */
-    .workspace { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem; margin-top: 1rem; }
-    .bank-komponen, .slot-rakit { background: #0f172a; border: 2px dashed #475569; border-radius: 8px; padding: 1rem; min-height: 240px; }
-    .slot-rakit { border-color: #38bdf8; }
-    .item-drag { background: #2563eb; color: white; padding: 0.75rem 1rem; margin-bottom: 0.6rem; border-radius: 6px; cursor: pointer; font-weight: 600; user-select: none; display: flex; justify-content: space-between; align-items: center; transition: transform 0.1s, background 0.2s; }
-    .item-drag:hover { background: #1d4ed8; }
-    .item-drag::after { content: "⇄"; font-size: 0.9rem; opacity: 0.7; }
+    /* Accordion Tujuan Pembelajaran */
+    details { background: var(--bg-dark); padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid var(--border); margin: 1rem 0; }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); outline: none; }
+    details ul { margin: 0.6rem 0 0 0; padding-left: 1.3rem; color: #cbd5e1; font-size: 0.92rem; }
+    details li { margin-bottom: 0.3rem; }
+
+    /* Form Identitas */
+    .grid-identitas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; margin-top: 1rem; }
+    input, select, textarea { width: 100%; padding: 0.65rem; border-radius: 6px; border: 1px solid #475569; background: var(--bg-dark); color: #fff; box-sizing: border-box; font-size: 0.95rem; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
+
+    /* Area Kerja Simulasi 8 Pin */
+    .workspace { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+    .bank-komponen, .slot-rakit { background: var(--bg-dark); border: 2px dashed #475569; border-radius: 8px; padding: 1rem; min-height: 360px; }
+    .slot-rakit { border-color: var(--accent); counter-reset: pin-counter; }
     
-    /* Kontrol & Status */
-    .btn-group { display: flex; gap: 0.8rem; margin-top: 1.5rem; }
-    button { padding: 0.8rem 1.2rem; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
-    .btn-uji { background: #10b981; color: #064e3b; flex: 2; }
+    /* Item Kabel & Visual Warna */
+    .item-drag { background: #263349; border: 1px solid #475569; color: #f8fafc; padding: 0.6rem 0.9rem; margin-bottom: 0.5rem; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; user-select: none; display: flex; align-items: center; justify-content: space-between; transition: transform 0.1s, border-color 0.2s; }
+    .item-drag:hover { border-color: var(--accent); transform: translateX(2px); }
+    .kabel-info { display: flex; align-items: center; gap: 0.7rem; }
+    .strip-warna { width: 22px; height: 14px; border-radius: 3px; border: 1px solid #94a3b8; display: inline-block; flex-shrink: 0; }
+    
+    /* Penomoran Otomatis Pin 1-8 saat masuk ke Slot RJ-45 */
+    .slot-rakit .item-drag::before {
+      counter-increment: pin-counter;
+      content: "Pin " counter(pin-counter);
+      background: var(--accent);
+      color: #0c4a6e;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 8px;
+    }
+
+    /* Tombol & Terminal */
+    .btn-group { display: flex; gap: 0.8rem; margin-top: 1.2rem; }
+    button { padding: 0.8rem 1.2rem; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.95rem; transition: opacity 0.2s; }
+    button:hover { opacity: 0.92; }
+    .btn-uji { background: var(--success); color: #064e3b; flex: 2; }
     .btn-reset { background: #64748b; color: #fff; flex: 1; }
-    .btn-kirim { background: #38bdf8; color: #0c4a6e; width: 100%; margin-top: 1rem; display: none; font-size: 1rem; }
+    .btn-kirim { background: var(--accent); color: #0c4a6e; width: 100%; margin-top: 1rem; font-size: 1rem; }
     .btn-kirim:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
-    .log-box { background: #020617; font-family: monospace; padding: 1rem; border-radius: 6px; margin-top: 1rem; color: #a7f3d0; min-height: 45px; line-height: 1.4; border: 1px solid #1e293b; }
-    .hint { font-size: 0.85rem; color: #94a3b8; margin-top: 0.5rem; }
+    
+    .log-box { background: #020617; font-family: monospace; padding: 1rem; border-radius: 6px; margin-top: 1rem; color: #a7f3d0; min-height: 45px; border: 1px solid var(--border); font-size: 0.9rem; }
+    .refleksi-box { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--border); display: none; }
   </style>
 </head>
 <body>
 
+  <!-- PANEL 1: HEADER, TP & IDENTITAS -->
   <div class="panel">
-    <h1>Lab Virtual SMK: Simulasi Standar Pengkabelan T568B</h1>
-    <p>Susun urutan warna kabel UTP dari Pin 1 hingga Pin 4 dengan menggeser (drag & drop) atau <strong>klik langsung komponen</strong> untuk memindahkannya ke slot konektor RJ-45.</p>
+    <h1>LKPD Praktik SMK: Pengkabelan UTP Standar EIA/TIA-568B</h1>
+    <p style="color:#cbd5e1; margin:0;">Mata Pelajaran: Konsentrasi Keahlian TKJ &bull; Fase F (Kelas XI)</p>
+
+    <details open>
+      <summary>Tujuan & Alur Pembelajaran (Klik untuk tutup/buka)</summary>
+      <ul>
+        <li><strong>Identifikasi Standar:</strong> Mengidentifikasi urutan 8 kode warna kabel UTP standar <strong>EIA/TIA-568B</strong> dengan tepat.</li>
+        <li><strong>Simulasi Perakitan:</strong> Menyusun urutan pin kabel dari Pin 1 hingga Pin 8 ke dalam konektor RJ-45 virtual.</li>
+        <li><strong>Pengujian & Troubleshooting:</strong> Menguji konektivitas menggunakan <em>LAN Tester</em> virtual dan memperbaiki kesalahan urutan pin secara mandiri.</li>
+      </ul>
+    </details>
+
     <div class="grid-identitas">
-      <input type="text" id="nis" placeholder="NIS Siswa (Wajib diisi)">
-      <input type="text" id="nama" placeholder="Nama Lengkap Siswa">
+      <input type="text" id="nis" placeholder="NIS / Nomor Absen (Wajib)" required>
+      <input type="text" id="nama" placeholder="Nama Lengkap Siswa (Wajib)" required>
       <select id="kelas">
         <option value="XI TKJ 1">XI TKJ 1</option>
         <option value="XI TKJ 2">XI TKJ 2</option>
+        <option value="XI TKJ 3">XI TKJ 3</option>
         <option value="XI RPL 1">XI RPL 1</option>
       </select>
     </div>
   </div>
 
+  <!-- PANEL 2: SIMULASI INTERAKTIF 8 PIN -->
   <div class="panel">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong>Area Kerja Simulasi</strong>
-      <span>Percobaan Uji: <strong id="counterUji" style="color:#38bdf8;">0</strong>x</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+      <h2>Area Kerja Simulasi (8 Pin RJ-45)</h2>
+      <span style="background:#0f172a; padding:0.3rem 0.8rem; border-radius:20px; font-size:0.9rem; border:1px solid #334155;">
+        Percobaan Uji: <strong id="counterUji" style="color:var(--accent);">0</strong>x
+      </span>
     </div>
+    <p style="font-size:0.9rem; color:#94a3b8; margin-top:0.3rem;">
+      Klik atau geser (<em>drag & drop</em>) 8 kabel di sebelah kiri ke dalam <strong>Slot Pin RJ-45</strong> secara berurutan dari Pin 1 sampai Pin 8.
+    </p>
 
     <div class="workspace">
+      <!-- BANK KABEL (ACAK) -->
       <div>
-        <small style="color:#94a3b8;">Komponen Tersedia (Klik / Geser ke kanan):</small>
+        <small style="color:#94a3b8; display:block; margin-bottom:0.4rem;">Urat Kabel UTP Tersedia:</small>
         <div class="bank-komponen" id="bankKomponen" ondrop="drop(event)" ondragover="allowDrop(event)">
-          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k3" data-kode="Putih-Hijau">Kabel Putih - Hijau</div>
-          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k1" data-kode="Putih-Oranye">Kabel Putih - Oranye</div>
-          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k4" data-kode="Biru">Kabel Biru</div>
-          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k2" data-kode="Oranye">Kabel Oranye</div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k4" data-kode="Biru">
+            <span class="kabel-info"><span class="strip-warna" style="background:#2563eb;"></span>Biru</span><span>⇄</span>
+          </div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k1" data-kode="Putih-Oranye">
+            <span class="kabel-info"><span class="strip-warna" style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#f97316 4px,#f97316 8px);"></span>Putih - Oranye</span><span>⇄</span>
+          </div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k7" data-kode="Putih-Cokelat">
+            <span class="kabel-info"><span class="strip-warna" style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#78350f 4px,#78350f 8px);"></span>Putih - Cokelat</span><span>⇄</span>
+          </div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k3" data-kode="Putih-Hijau">
+            <span class="kabel-info"><span class="strip-warna" style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#16a34a 4px,#16a34a 8px);"></span>Putih - Hijau</span><span>⇄</span>
+          </div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k2" data-kode="Oranye">
+            <span class="kabel-info"><span class="strip-warna" style="background:#f97316;"></span>Oranye</span><span>⇄</span>
+          </div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k8" data-kode="Cokelat">
+            <span class="kabel-info"><span class="strip-warna" style="background:#78350f;"></span>Cokelat</span><span>⇄</span>
+          </div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k5" data-kode="Putih-Biru">
+            <span class="kabel-info"><span class="strip-warna" style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#2563eb 4px,#2563eb 8px);"></span>Putih - Biru</span><span>⇄</span>
+          </div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k6" data-kode="Hijau">
+            <span class="kabel-info"><span class="strip-warna" style="background:#16a34a;"></span>Hijau</span><span>⇄</span>
+          </div>
         </div>
       </div>
 
+      <!-- SLOT KONEKTOR RJ-45 -->
       <div>
-        <small style="color:#38bdf8;">Slot Pin RJ-45 (Urutan Atas = Pin 1):</small>
+        <small style="color:var(--accent); display:block; margin-bottom:0.4rem;">Slot Konektor RJ-45 (Atas = Pin 1, Bawah = Pin 8):</small>
         <div class="slot-rakit" id="slotRakit" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
       </div>
     </div>
@@ -74,29 +150,54 @@
       <button type="button" class="btn-uji" onclick="ujiSimulasi()">Uji Konektivitas (LAN Tester)</button>
     </div>
 
-    <div class="log-box" id="terminalLog">> Sistem siap. Silakan susun kabel pada slot RJ-45...</div>
-    <button type="button" class="btn-kirim" id="btnKirim" onclick="kirimKeSpreadsheet()">Simpan Hasil Praktik ke Database Guru</button>
+    <div class="log-box" id="terminalLog">> Sistem LAN Tester siap. Masukkan ke-8 urat kabel ke dalam slot RJ-45...</div>
+
+    <!-- PERTANYAAN REFLEKSI & TOMBOL KIRIM (MUNCUL SAAT SUKSES) -->
+    <div class="refleksi-box" id="refleksiBox">
+      <label for="jawabanRefleksi" style="display:block; font-weight:600; margin-bottom:0.4rem; color:var(--accent);">
+        Pertanyaan Analisis Praktik:
+      </label>
+      <p style="font-size:0.9rem; color:#cbd5e1; margin-top:0;">
+        Jika kedua ujung kabel UTP menggunakan susunan T568B (tipe <em>Straight-Through</em>), sebutkan 2 contoh perangkat jaringan yang dapat dihubungkan menggunakan kabel tersebut dan jelaskan alasannya!
+      </p>
+      <textarea id="jawabanRefleksi" rows="3" placeholder="Tuliskan analisis singkat Anda di sini sebelum mengirim nilai..."></textarea>
+      <button type="button" class="btn-kirim" id="btnKirim" onclick="kirimKeSpreadsheet()">Simpan Hasil Praktik & Refleksi ke Database Guru</button>
+    </div>
   </div>
 
   <script>
-    // URL Google Apps Script Anda sudah terpasang
+    // URL Google Apps Script Anda
     const API_URL = "https://script.google.com/macros/s/AKfycbx-EzsfjyRSY3OCRwl_EiZdDJuV-eYPWCKHSLg_9wFqdt-b5P1GBvH8kn7XxYNabMMYSQ/exec";
-    
-    const KUNCI_URUTAN = ["Putih-Oranye", "Oranye", "Putih-Hijau", "Biru"];
+
+    // Kunci Urutan Standar T568B (Pin 1 - Pin 8)
+    const KUNCI_URUTAN = [
+      "Putih-Oranye",
+      "Oranye",
+      "Putih-Hijau",
+      "Biru",
+      "Putih-Biru",
+      "Hijau",
+      "Putih-Cokelat",
+      "Cokelat"
+    ];
+
     let jumlahPercobaan = 0;
     let statusBerhasil = false;
 
-    // Mendukung Drag & Drop (Desktop)
+    // Fungsi Drag & Drop Desktop
     function allowDrop(ev) { ev.preventDefault(); }
-    function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+    function drag(ev) {
+      const item = ev.target.closest('.item-drag');
+      if (item) ev.dataTransfer.setData("text", item.id);
+    }
     function drop(ev) {
       ev.preventDefault();
       const data = ev.dataTransfer.getData("text");
       const target = ev.target.closest('.bank-komponen, .slot-rakit');
-      if (target) target.appendChild(document.getElementById(data));
+      if (target && data) target.appendChild(document.getElementById(data));
     }
 
-    // Mendukung Klik Langsung (Ramah Layar Sentuh / HP Siswa)
+    // Fungsi Klik Langsung (Ramah Layar Sentuh / HP)
     function toggleSlot(el) {
       const bank = document.getElementById('bankKomponen');
       const slot = document.getElementById('slotRakit');
@@ -111,20 +212,22 @@
       const bank = document.getElementById('bankKomponen');
       const items = document.querySelectorAll('.item-drag');
       items.forEach(item => bank.appendChild(item));
+      
       const log = document.getElementById('terminalLog');
       log.style.color = "#a7f3d0";
-      log.innerText = "> Susunan di-reset. Silakan ulangi perakitan.";
-      document.getElementById('btnKirim').style.display = "none";
+      log.innerText = "> Susunan di-reset. Silakan susun ulang ke-8 kabel pada slot RJ-45.";
+      
+      document.getElementById('refleksiBox').style.display = "none";
       statusBerhasil = false;
     }
 
     function ujiSimulasi() {
       const slotItems = document.querySelectorAll('#slotRakit .item-drag');
       const log = document.getElementById('terminalLog');
-      
+
       if (slotItems.length < KUNCI_URUTAN.length) {
         log.style.color = "#fbbf24";
-        log.innerText = "> PERINGATAN: Semua kabel (4 kabel) harus dimasukkan ke slot sebelum diuji!";
+        log.innerText = `> PERINGATAN: Baru terpasang ${slotItems.length} dari 8 kabel. Lengkapi seluruh pin sebelum menguji!`;
         return;
       }
 
@@ -132,18 +235,25 @@
       document.getElementById('counterUji').innerText = jumlahPercobaan;
 
       const susunanSiswa = Array.from(slotItems).map(el => el.getAttribute('data-kode'));
-      const isBenar = JSON.stringify(susunanSiswa) === JSON.stringify(KUNCI_URUTAN);
+      
+      // Cek pin mana saja yang salah untuk umpan balik diagnostik
+      let pinSalah = [];
+      for (let i = 0; i < KUNCI_URUTAN.length; i++) {
+        if (susunanSiswa[i] !== KUNCI_URUTAN[i]) {
+          pinSalah.push(`Pin ${i + 1}`);
+        }
+      }
 
-      if (isBenar) {
+      if (pinSalah.length === 0) {
         statusBerhasil = true;
         log.style.color = "#4ade80";
-        log.innerText = `> SUKSES! Indikator LED 1-4 menyala berurutan. Perakitan valid dalam ${jumlahPercobaan}x percobaan. Klik tombol biru di bawah untuk mengirim nilai.`;
-        document.getElementById('btnKirim').style.display = "block";
+        log.innerText = `> SUKSES! Indikator LED Pin 1 s.d. 8 menyala berurutan. Perakitan valid dalam ${jumlahPercobaan}x percobaan. Silakan isi pertanyaan analisis di bawah.`;
+        document.getElementById('refleksiBox').style.display = "block";
       } else {
         statusBerhasil = false;
         log.style.color = "#f87171";
-        log.innerText = `> GAGAL (Mismatch): Urutan [${susunanSiswa.join(' -> ')}] salah. Klik kabel untuk mengembalikan dan susun ulang!`;
-        document.getElementById('btnKirim').style.display = "none";
+        log.innerText = `> GAGAL (Mismatch): Terdeteksi kesalahan urutan pada [${pinSalah.join(', ')}]. Klik kabel yang salah untuk mengembalikan dan perbaiki susunan!`;
+        document.getElementById('refleksiBox').style.display = "none";
       }
     }
 
@@ -151,10 +261,17 @@
       const nis = document.getElementById('nis').value.trim();
       const nama = document.getElementById('nama').value.trim();
       const kelas = document.getElementById('kelas').value;
+      const refleksi = document.getElementById('jawabanRefleksi').value.trim();
 
       if (!nis || !nama) {
-        alert("Harap isi NIS dan Nama Lengkap Anda terlebih dahulu!");
+        alert("Harap lengkapi NIS dan Nama Lengkap Anda di bagian atas!");
         document.getElementById('nis').focus();
+        return;
+      }
+
+      if (!refleksi) {
+        alert("Harap isi jawaban Pertanyaan Analisis Praktik terlebih dahulu!");
+        document.getElementById('jawabanRefleksi').focus();
         return;
       }
 
@@ -166,9 +283,10 @@
         nis: nis,
         nama: nama,
         kelas: kelas,
-        skenario: "Crimping Kabel T568B",
+        skenario: "Crimping 8-Pin T568B",
         berhasil: statusBerhasil,
-        percobaan: jumlahPercobaan
+        percobaan: jumlahPercobaan,
+        refleksi: refleksi
       };
 
       try {
@@ -178,17 +296,17 @@
           body: JSON.stringify(payload)
         });
         const hasil = await res.json();
-        
+
         if (hasil.status === 'success') {
           alert(`${hasil.pesan}\nSkor Praktik Anda: ${hasil.skor}`);
-          btn.innerText = "✓ Nilai Berhasil Tersimpan";
+          btn.innerText = "✓ Nilai & Refleksi Berhasil Tersimpan";
         } else {
           throw new Error(hasil.pesan || "Terjadi kesalahan pada server.");
         }
       } catch (e) {
-        alert("Gagal mengirim data: " + e.message + "\nPastikan tab 'Log_Praktikum' sudah dibuat di Spreadsheet Anda.");
+        alert("Gagal mengirim data: " + e.message);
         btn.disabled = false;
-        btn.innerText = "Simpan Hasil Praktik ke Database Guru";
+        btn.innerText = "Simpan Hasil Praktik & Refleksi ke Database Guru";
       }
     }
   </script>
