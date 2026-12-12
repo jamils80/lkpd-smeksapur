@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal LKPD Virtual Dinamis Multi-Mapel (BYOK Gemini AI)</title>
+  <!-- Pustaka SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     :root {
       --bg-dark: #0f172a;
@@ -17,6 +19,9 @@
     }
     * { box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg-dark); color: #f8fafc; margin: 0; line-height: 1.5; overflow-x: hidden; }
+
+    /* Custom SweetAlert2 Z-Index agar selalu di atas Modal Guru */
+    .swal2-container { z-index: 3000 !important; }
 
     /* Top Bar */
     .topbar { background: #111827; border-bottom: 1px solid var(--border); padding: 0.75rem 1.2rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 900; gap: 0.8rem; flex-wrap: wrap; }
@@ -62,7 +67,7 @@
     .atp-btn.done .atp-badge { background: var(--success); color: #064e3b; }
     .tag-guru { font-size: 0.66rem; padding: 1px 6px; border-radius: 3px; background: #1e1b4b; color: #c4b5fd; border: 1px solid #6d28d9; display: inline-block; margin-top: 3px; }
 
-    /* Modal Portal Guru (Sign In / Sign Up / Workspace) */
+    /* Modal Portal Guru */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 1rem; }
     .modal-backdrop.show { display: flex; }
     .modal-card { background: #1e293b; border: 1px solid #a855f7; border-radius: 12px; max-width: 640px; width: 100%; padding: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.65); max-height: 92vh; overflow-y: auto; }
@@ -140,9 +145,7 @@
     <div class="active-breadcrumb" id="topbarInfo">Memuat kurikulum dinamis...</div>
   </header>
 
-  <!-- ========================================================= -->
-  <!-- SIDEBAR DINAMIS BERDASARKAN MATA PELAJARAN & ELEMEN CP    -->
-  <!-- ========================================================= -->
+  <!-- SIDEBAR DINAMIS -->
   <aside class="sidebar" id="sidebarNav" onmouseleave="autoHideSidebar()">
     <div class="sidebar-header">
       <div>
@@ -154,9 +157,7 @@
     <div id="dynamicSidebarContainer"></div>
   </aside>
 
-  <!-- ========================================================= -->
-  <!-- MODAL PORTAL GURU: SIGN IN / SIGN UP / KELOLA API KEY     -->
-  <!-- ========================================================= -->
+  <!-- MODAL PORTAL GURU -->
   <div class="modal-backdrop" id="modalGuru">
     <div class="modal-card">
       <h2>
@@ -164,14 +165,13 @@
         <button type="button" class="close-btn" onclick="tutupModalGuru()">✕</button>
       </h2>
 
-      <!-- VIEW A: BELUM LOGIN (SIGN IN / SIGN UP) -->
+      <!-- VIEW A: BELUM LOGIN -->
       <div id="guruAuthView">
         <div class="auth-tabs">
           <button type="button" class="auth-tab-btn active" id="tabSignIn" onclick="switchAuthTab('signin')">Sign In Guru</button>
           <button type="button" class="auth-tab-btn" id="tabSignUp" onclick="switchAuthTab('signup')">Sign Up Akun Baru</button>
         </div>
 
-        <!-- FORM SIGN IN -->
         <div id="formSignIn">
           <div class="form-group">
             <label>Email Guru:</label>
@@ -186,7 +186,6 @@
           </button>
         </div>
 
-        <!-- FORM SIGN UP -->
         <div id="formSignUp" style="display:none;">
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.8rem;">
             <div class="form-group">
@@ -215,7 +214,7 @@
           <div class="form-group">
             <label>Gemini API Key Pribadi (<a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:#38bdf8;">Ambil gratis di Google AI Studio</a>):</label>
             <input type="password" id="up_apikey" placeholder="AIzaSy...">
-            <small style="color:#94a3b8; font-size:0.76rem;">API Key Anda disimpan terenkripsi/privat pada profil Anda dan hanya digunakan saat Anda men-generate ATP.</small>
+            <small style="color:#94a3b8; font-size:0.76rem;">API Key Anda disimpan privat pada profil Anda dan hanya digunakan saat Anda men-generate ATP.</small>
           </div>
           <button type="button" class="action-btn btn-ai-submit" id="btnDoSignUp" onclick="prosesSignUpGuru()">
             Daftar Akun & Simpan Gemini API Key
@@ -223,7 +222,7 @@
         </div>
       </div>
 
-      <!-- VIEW B: SUDAH LOGIN (DASHBOARD GENERATOR ATP & KELOLA API KEY) -->
+      <!-- VIEW B: SUDAH LOGIN -->
       <div id="guruWorkspaceView" style="display:none;">
         <div class="guru-profile-bar">
           <div>
@@ -236,7 +235,6 @@
           </div>
         </div>
 
-        <!-- Form Ganti API Key (Tersembunyi secara default) -->
         <div id="updateKeyBox" style="display:none; background:#0f172a; padding:0.9rem; border-radius:8px; border:1px solid #475569; margin-bottom:1rem;">
           <div class="form-group" style="margin-bottom:0.5rem;">
             <label>Gemini API Key Baru:</label>
@@ -275,7 +273,7 @@
 
         <div class="form-group">
           <label>Deskripsi ATP / Materi Praktik yang Diinginkan:</label>
-          <textarea id="ai_deskripsi" rows="3" placeholder="Jelaskan kompetensi yang harus dipraktikkan siswa. Contoh: Membuat database perpustakaan, tabel anggota, dan query SELECT di MySQL CLI."></textarea>
+          <textarea id="ai_deskripsi" rows="3" placeholder="Jelaskan kompetensi yang harus dipraktikkan siswa..."></textarea>
         </div>
 
         <div class="form-group">
@@ -295,9 +293,7 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- AREA KERJA UTAMA SISWA                                    -->
-  <!-- ========================================================= -->
+  <!-- AREA KERJA UTAMA SISWA -->
   <main class="main-content" onclick="tutupSidebar()">
 
     <div class="panel">
@@ -398,6 +394,29 @@
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbx-EzsfjyRSY3OCRwl_EiZdDJuV-eYPWCKHSLg_9wFqdt-b5P1GBvH8kn7XxYNabMMYSQ/exec";
 
+  /* =========================================================
+     HELPER SWEETALERT2 TEMA GELAP (PENGGANTI BROWSER ALERT)
+     ========================================================= */
+  function swalNotif(icon, title, htmlText, focusId = null) {
+    return Swal.fire({
+      icon: icon,
+      title: title,
+      html: htmlText,
+      background: '#1e293b',
+      color: '#f8fafc',
+      confirmButtonColor: icon === 'error' ? '#ef4444' : (icon === 'warning' ? '#f59e0b' : '#10b981'),
+      confirmButtonText: 'OK',
+      customClass: {
+        popup: 'border border-slate-600 rounded-xl'
+      }
+    }).then(() => {
+      if (focusId) {
+        const el = document.getElementById(focusId);
+        if (el) el.focus();
+      }
+    });
+  }
+
   let sidebarPinned = false;
   function bukaSidebar() { document.getElementById('sidebarNav').classList.add('open'); }
   function tutupSidebar() { sidebarPinned = false; document.getElementById('sidebarNav').classList.remove('open'); }
@@ -452,7 +471,7 @@
     const apiKey = document.getElementById('up_apikey').value.trim();
 
     if (!namaGuru || !mapel || !email || !password || !kodeSekolah || !apiKey) {
-      alert("Harap lengkapi seluruh kolom pendaftaran beserta Gemini API Key Anda!");
+      swalNotif('warning', 'Data Belum Lengkap', 'Harap lengkapi seluruh kolom pendaftaran beserta <b>Gemini API Key</b> pribadi Anda.');
       return;
     }
 
@@ -470,10 +489,10 @@
         sesiGuru = { ...hasil.guru, password };
         sessionStorage.setItem('sesiGuruLKPD', JSON.stringify(sesiGuru));
         updateStatusTopbarGuru();
-        alert(hasil.pesan);
+        swalNotif('success', 'Registrasi Berhasil!', hasil.pesan);
       } else throw new Error(hasil.pesan);
     } catch (e) {
-      alert("Gagal Sign Up: " + e.message);
+      swalNotif('error', 'Gagal Sign Up', e.message);
     } finally {
       btn.disabled = false; btn.innerText = "Daftar Akun & Simpan Gemini API Key";
     }
@@ -482,7 +501,10 @@
   async function prosesSignInGuru() {
     const email = document.getElementById('in_email').value.trim();
     const password = document.getElementById('in_pass').value.trim();
-    if (!email || !password) { alert("Masukkan Email dan Password!"); return; }
+    if (!email || !password) {
+      swalNotif('warning', 'Kolom Kosong', 'Masukkan Email dan Password akun guru Anda.', 'in_email');
+      return;
+    }
 
     const btn = document.getElementById('btnDoSignIn');
     btn.disabled = true; btn.innerText = "Memverifikasi Akun...";
@@ -498,9 +520,19 @@
         sesiGuru = { ...hasil.guru, password };
         sessionStorage.setItem('sesiGuruLKPD', JSON.stringify(sesiGuru));
         updateStatusTopbarGuru();
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: `Selamat datang, ${sesiGuru.namaGuru}`,
+          showConfirmButton: false,
+          timer: 2500,
+          background: '#1e293b',
+          color: '#f8fafc'
+        });
       } else throw new Error(hasil.pesan);
     } catch (e) {
-      alert("Gagal Sign In: " + e.message);
+      swalNotif('error', 'Gagal Sign In', e.message);
     } finally {
       btn.disabled = false; btn.innerText = "Masuk ke Ruang Kerja Guru";
     }
@@ -508,7 +540,10 @@
 
   async function prosesUpdateApiKey() {
     const newApiKey = document.getElementById('new_apikey').value.trim();
-    if (!newApiKey || !sesiGuru) { alert("Masukkan Gemini API Key baru!"); return; }
+    if (!newApiKey || !sesiGuru) {
+      swalNotif('warning', 'API Key Kosong', 'Masukkan Gemini API Key baru Anda terlebih dahulu.', 'new_apikey');
+      return;
+    }
 
     try {
       const res = await fetch(API_URL, {
@@ -528,17 +563,32 @@
         updateStatusTopbarGuru();
         document.getElementById('new_apikey').value = '';
         toggleUpdateKeyBox();
-        alert(hasil.pesan);
+        swalNotif('success', 'API Key Diperbarui', hasil.pesan);
       } else throw new Error(hasil.pesan);
     } catch (e) {
-      alert("Gagal memperbarui API Key: " + e.message);
+      swalNotif('error', 'Gagal Memperbarui API Key', e.message);
     }
   }
 
   function logoutGuru() {
-    sesiGuru = null;
-    sessionStorage.removeItem('sesiGuruLKPD');
-    updateStatusTopbarGuru();
+    Swal.fire({
+      title: 'Keluar dari Ruang Kerja Guru?',
+      text: 'Sesi login Anda akan diakhiri dari perangkat ini.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#475569',
+      confirmButtonText: 'Ya, Sign Out',
+      cancelButtonText: 'Batal',
+      background: '#1e293b',
+      color: '#f8fafc'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        sesiGuru = null;
+        sessionStorage.removeItem('sesiGuruLKPD');
+        updateStatusTopbarGuru();
+      }
+    });
   }
 
   /* =========================================================
@@ -594,7 +644,6 @@
     });
   }
 
-  // Kelompokkan Sidebar berdasarkan Mata Pelajaran -> Elemen CP -> Daftar ATP
   function renderSidebarDinamis() {
     const container = document.getElementById('dynamicSidebarContainer');
     container.innerHTML = '';
@@ -651,7 +700,10 @@
      GENERATE ATP MENGGUNAKAN GEMINI API KEY MILIK GURU LOGIN
      ========================================================= */
   async function generateAtpDenganGemini() {
-    if (!sesiGuru) { alert("Silakan Sign In sebagai guru terlebih dahulu!"); return; }
+    if (!sesiGuru) {
+      swalNotif('warning', 'Sesi Berakhir', 'Silakan Sign In sebagai guru terlebih dahulu!');
+      return;
+    }
 
     const mapel = document.getElementById('ai_mapel').value.trim() || sesiGuru.mapel;
     const fase = document.getElementById('ai_fase').value;
@@ -661,13 +713,22 @@
     const preferensiEngine = document.getElementById('ai_engine').value;
 
     if (!elemen || !deskripsiAtp) {
-      alert("Harap isi Elemen CP dan Deskripsi ATP!");
+      swalNotif('warning', 'Data ATP Kurang', 'Harap isi <b>Elemen CP</b> dan <b>Deskripsi ATP</b> terlebih dahulu!');
       return;
     }
 
     const btn = document.getElementById('btnGenerateAI');
     btn.disabled = true;
     btn.innerText = "⏳ Gemini AI sedang menyusun simulasi LKPD...";
+
+    Swal.fire({
+      title: 'Menyusun Simulasi LKPD...',
+      html: 'Gemini AI sedang merancang skenario praktik dan kunci jawaban otomatis.',
+      allowOutsideClick: false,
+      background: '#1e293b',
+      color: '#f8fafc',
+      didOpen: () => { Swal.showLoading(); }
+    });
 
     try {
       const res = await fetch(API_URL, {
@@ -690,12 +751,12 @@
         renderSidebarDinamis();
         tutupModalGuru();
         pilihATP(newAtp.id);
-        alert("Berhasil! Simulasi LKPD baru telah dibuat dengan Gemini API Key Anda.");
+        swalNotif('success', 'Simulasi LKPD Siap!', `Modul <b>${newAtp.skenario}</b> berhasil dibuat oleh Gemini AI dan tersimpan di database.`);
       } else {
         throw new Error(hasil.pesan || "Gagal membuat simulasi.");
       }
     } catch (e) {
-      alert("Terjadi kesalahan: " + e.message);
+      swalNotif('error', 'Gagal Generate Simulasi', e.message);
     } finally {
       btn.disabled = false;
       btn.innerText = "✨ Generate Simulasi LKPD dengan API Key Saya";
@@ -901,8 +962,14 @@
     const refleksi = document.getElementById('jawabanRefleksi').value.trim();
     const data = KURIKULUM[currentATP];
 
-    if (!nis || !nama || !kelas) { alert("Harap lengkapi NIS, Nama Lengkap, dan Kelas!"); document.getElementById('nis').focus(); return; }
-    if (!refleksi) { alert("Harap isi jawaban Pertanyaan Analisis Praktik!"); document.getElementById('jawabanRefleksi').focus(); return; }
+    if (!nis || !nama || !kelas) {
+      swalNotif('warning', 'Identitas Belum Lengkap', 'Harap lengkapi <b>NIS</b>, <b>Nama Lengkap</b>, dan <b>Kelas</b> sebelum mengirim nilai!', !nis ? 'nis' : (!nama ? 'nama' : 'kelas'));
+      return;
+    }
+    if (!refleksi) {
+      swalNotif('warning', 'Refleksi Masih Kosong', 'Harap isi jawaban <b>Pertanyaan Analisis Praktik</b> terlebih dahulu!', 'jawabanRefleksi');
+      return;
+    }
 
     const btn = document.getElementById('btnKirim');
     btn.disabled = true; btn.innerText = "Menyimpan ke Google Spreadsheet...";
@@ -925,11 +992,11 @@
       if (hasil.status === 'success') {
         const navBtn = document.getElementById('nav-' + currentATP);
         if (navBtn) navBtn.classList.add('done');
-        alert(`${hasil.pesan}\nSkor Praktik: ${hasil.skor}`);
+        swalNotif('success', 'Nilai Tersimpan!', `${hasil.pesan}<br>Skor Akhir Praktik: <b style="font-size:1.3rem; color:#4ade80;">${hasil.skor}</b>`);
         btn.innerText = `✓ Nilai [${data.skenario}] Tersimpan`;
       } else throw new Error(hasil.pesan);
     } catch (e) {
-      alert("Gagal mengirim data: " + e.message);
+      swalNotif('error', 'Gagal Menyimpan Data', e.message);
       btn.disabled = false;
       btn.innerText = `Simpan Nilai [${data.skenario}] ke Database Guru`;
     }
