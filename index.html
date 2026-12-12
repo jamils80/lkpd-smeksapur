@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LKPD Simulasi Praktik SMK</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; max-width: 850px; margin: 2rem auto; padding: 0 1rem; }
+    .panel { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    h1 { color: #38bdf8; margin-top: 0; font-size: 1.5rem; }
+    .grid-identitas { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 1rem; }
+    input, select { width: 100%; padding: 0.6rem; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; }
+    
+    /* Area Simulasi */
+    .workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem; }
+    .bank-komponen, .slot-rakit { background: #0f172a; border: 2px dashed #475569; border-radius: 8px; padding: 1rem; min-height: 260px; }
+    .slot-rakit { border-color: #38bdf8; }
+    .item-drag { background: #3b82f6; color: white; padding: 0.6rem 1rem; margin-bottom: 0.5rem; border-radius: 6px; cursor: grab; font-weight: 600; user-select: none; display: flex; justify-content: space-between; }
+    .item-drag:active { cursor: grabbing; }
+    
+    /* Kontrol & Status */
+    .btn-group { display: flex; gap: 1rem; margin-top: 1.5rem; }
+    button { padding: 0.75rem 1.2rem; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+    .btn-uji { background: #10b981; color: #064e3b; flex: 2; }
+    .btn-reset { background: #64748b; color: #fff; flex: 1; }
+    .btn-kirim { background: #38bdf8; color: #0c4a6e; width: 100%; margin-top: 1rem; display: none; }
+    .log-box { background: #020617; font-family: monospace; padding: 1rem; border-radius: 6px; margin-top: 1rem; color: #a7f3d0; min-height: 40px; }
+  </style>
+</head>
+<body>
+
+  <div class="panel">
+    <h1>Lab Virtual SMK: Simulasi Standar Pengkabelan T568B</h1>
+    <p>Susun urutan warna kabel UTP dari Pin 1 hingga Pin 4 dengan menggeser (drag & drop) komponen ke panel konektor RJ-45.</p>
+    <div class="grid-identitas">
+      <input type="text" id="nis" placeholder="NIS Siswa">
+      <input type="text" id="nama" placeholder="Nama Lengkap">
+      <select id="kelas">
+        <option value="XI TKJ 1">XI TKJ 1</option>
+        <option value="XI TKJ 2">XI TKJ 2</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>Area Kerja Simulasi</strong>
+      <span>Percobaan Uji: <strong id="counterUji" style="color:#38bdf8;">0</strong>x</span>
+    </div>
+
+    <div class="workspace">
+      <div>
+        <small>Komponen Tersedia (Geser ke kanan):</small>
+        <div class="bank-komponen" id="bankKomponen" ondrop="drop(event)" ondragover="allowDrop(event)">
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" id="k3" data-kode="Putih-Hijau">Kabel Putih - Hijau</div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" id="k1" data-kode="Putih-Oranye">Kabel Putih - Oranye</div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" id="k4" data-kode="Biru">Kabel Biru</div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" id="k2" data-kode="Oranye">Kabel Oranye</div>
+        </div>
+      </div>
+
+      <div>
+        <small>Slot Pin RJ-45 (Urutan Atas = Pin 1):</small>
+        <div class="slot-rakit" id="slotRakit" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button type="button" class="btn-reset" onclick="resetSimulasi()">Reset Susunan</button>
+      <button type="button" class="btn-uji" onclick="ujiSimulasi()">Uji Konektivitas (LAN Tester)</button>
+    </div>
+
+    <div class="log-box" id="terminalLog">> Sistem siap. Silakan susun kabel pada slot RJ-45...</div>
+    <button type="button" class="btn-kirim" id="btnKirim" onclick="kirimKeSpreadsheet()">Simpan Hasil Praktik ke Database Guru</button>
+  </div>
+
+  <script>
+    const API_URL = "URL_WEB_APP_ANDA"; // Ganti dengan URL /exec Apps Script
+    const KUNCI_URUTAN = ["Putih-Oranye", "Oranye", "Putih-Hijau", "Biru"];
+    
+    let jumlahPercobaan = 0;
+    let statusBerhasil = false;
+
+    function allowDrop(ev) { ev.preventDefault(); }
+    function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+    function drop(ev) {
+      ev.preventDefault();
+      const data = ev.dataTransfer.getData("text");
+      const target = ev.target.closest('.bank-komponen, .slot-rakit');
+      if (target) target.appendChild(document.getElementById(data));
+    }
+
+    function resetSimulasi() {
+      const bank = document.getElementById('bankKomponen');
+      const items = document.querySelectorAll('.item-drag');
+      items.forEach(item => bank.appendChild(item));
+      document.getElementById('terminalLog').innerText = "> Susunan di-reset. Silakan ulangi perakitan.";
+      document.getElementById('btnKirim').style.display = "none";
+      statusBerhasil = false;
+    }
+
+    function ujiSimulasi() {
+      const slotItems = document.querySelectorAll('#slotRakit .item-drag');
+      const log = document.getElementById('terminalLog');
+      
+      if (slotItems.length < KUNCI_URUTAN.length) {
+        log.style.color = "#fbbf24";
+        log.innerText = "> PERINGATAN: Semua kabel harus dimasukkan ke slot sebelum diuji!";
+        return;
+      }
+
+      jumlahPercobaan++;
+      document.getElementById('counterUji').innerText = jumlahPercobaan;
+
+      const susunanSiswa = Array.from(slotItems).map(el => el.getAttribute('data-kode'));
+      const isBenar = JSON.stringify(susunanSiswa) === JSON.stringify(KUNCI_URUTAN);
+
+      if (isBenar) {
+        statusBerhasil = true;
+        log.style.color = "#4ade80";
+        log.innerText = `> SUKSES! Indikator LED 1-4 menyala berurutan. Perakitan valid dalam ${jumlahPercobaan}x percobaan.`;
+        document.getElementById('btnKirim').style.display = "block";
+      } else {
+        statusBerhasil = false;
+        log.style.color = "#f87171";
+        log.innerText = `> GAGAL (Cross/Mismatch): Urutan [${susunanSiswa.join(' -> ')}] tidak sesuai standar T568B. Perbaiki susunan!`;
+      }
+    }
+
+    async function kirimKeSpreadsheet() {
+      const nis = document.getElementById('nis').value.trim();
+      const nama = document.getElementById('nama').value.trim();
+      const kelas = document.getElementById('kelas').value;
+
+      if (!nis || !nama) {
+        alert("Isi NIS dan Nama Lengkap terlebih dahulu!");
+        return;
+      }
+
+      const btn = document.getElementById('btnKirim');
+      btn.disabled = true;
+      btn.innerText = "Mengirim telemetri praktikum...";
+
+      const payload = {
+        nis: nis,
+        nama: nama,
+        kelas: kelas,
+        skenario: "Crimping Kabel T568B",
+        berhasil: statusBerhasil,
+        percobaan: jumlahPercobaan
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const hasil = await res.json();
+        if (hasil.status === 'success') {
+          alert(`${hasil.pesan}\nSkor Praktik Anda: ${hasil.skor}`);
+          btn.innerText = "Terkirim ke Database";
+        }
+      } catch (e) {
+        alert("Gagal mengirim data: " + e.message);
+        btn.disabled = false;
+        btn.innerText = "Simpan Hasil Praktik ke Database Guru";
+      }
+    }
+  </script>
+</body>
+</html>
