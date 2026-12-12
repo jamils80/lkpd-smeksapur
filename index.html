@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal LKPD Praktik Virtual - TKJ SMK</title>
+  <title>Portal LKPD Praktik Virtual TKJ (Fase E & F)</title>
   <style>
     :root {
       --bg-dark: #0f172a;
-      --sidebar-bg: #111827;
+      --sidebar-bg: #0b1120;
       --panel-bg: #1e293b;
       --border: #334155;
       --accent: #38bdf8;
@@ -15,34 +15,55 @@
       --warning: #f59e0b;
     }
     * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg-dark); color: #f8fafc; margin: 0; line-height: 1.5; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg-dark); color: #f8fafc; margin: 0; line-height: 1.5; overflow-x: hidden; }
 
-    /* Layout Utama dengan Sidebar */
-    .app-layout { display: flex; min-height: 100vh; }
-    
-    /* Sidebar Kiri */
-    .sidebar { width: 310px; background: var(--sidebar-bg); border-right: 1px solid var(--border); padding: 1.2rem; display: flex; flex-direction: column; flex-shrink: 0; }
-    .brand-box { padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1rem; }
-    .brand-box h1 { font-size: 1.15rem; color: var(--accent); margin: 0; }
-    .brand-box small { color: #94a3b8; font-size: 0.8rem; }
+    /* Top Bar & Tombol Toggle Sidebar */
+    .topbar { background: #111827; border-bottom: 1px solid var(--border); padding: 0.75rem 1.2rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 900; }
+    .toggle-sidebar-btn { background: #0c4a6e; color: #38bdf8; border: 1px solid var(--accent); padding: 0.5rem 0.9rem; border-radius: 6px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+    .toggle-sidebar-btn:hover { background: var(--accent); color: #0c4a6e; }
+    .active-breadcrumb { font-size: 0.85rem; color: #94a3b8; }
 
-    /* Kelompok Mapel di Sidebar */
-    .mapel-group { margin-bottom: 1.2rem; }
-    .mapel-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; font-weight: 700; margin-bottom: 0.5rem; padding-left: 0.4rem; }
-    
-    .atp-btn { width: 100%; background: transparent; border: 1px solid transparent; color: #cbd5e1; padding: 0.65rem 0.8rem; border-radius: 7px; text-align: left; cursor: pointer; margin-bottom: 0.35rem; display: flex; align-items: flex-start; gap: 0.6rem; transition: all 0.15s; font-size: 0.88rem; }
+    /* Zone Sensor Hover di Tepi Kiri untuk Auto-Show */
+    .hover-sensor { position: fixed; top: 0; left: 0; width: 14px; height: 100vh; z-index: 998; }
+
+    /* Sidebar Auto-Hide (Drawer) */
+    .sidebar {
+      position: fixed; top: 0; left: 0; width: 340px; max-width: 88vw; height: 100vh;
+      background: var(--sidebar-bg); border-right: 1px solid var(--border);
+      padding: 1rem; overflow-y: auto; z-index: 1000;
+      transform: translateX(-100%); transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 8px 0 24px rgba(0,0,0,0.6);
+    }
+    .sidebar.open { transform: translateX(0); }
+
+    .sidebar-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); margin-bottom: 0.8rem; }
+    .sidebar-header h1 { font-size: 1.05rem; color: var(--accent); margin: 0; }
+    .close-btn { background: transparent; border: 1px solid #475569; color: #cbd5e1; border-radius: 5px; padding: 0.25rem 0.6rem; cursor: pointer; font-weight: bold; }
+
+    /* Accordion Fase & Mapel (Spin Up / Spin Down) */
+    details.fase-acc { background: #111827; border: 1px solid #1e293b; border-radius: 8px; margin-bottom: 0.75rem; overflow: hidden; }
+    details.fase-acc > summary { padding: 0.7rem 0.85rem; font-weight: 700; font-size: 0.88rem; color: #f8fafc; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; background: #162032; }
+    details.fase-acc > summary::after { content: "▼"; font-size: 0.7rem; color: var(--accent); transition: transform 0.2s; }
+    details.fase-acc[open] > summary::after { transform: rotate(180deg); }
+
+    details.mapel-acc { margin: 0.4rem; border-left: 2px solid #334155; padding-left: 0.4rem; }
+    details.mapel-acc > summary { padding: 0.45rem 0.5rem; font-size: 0.82rem; font-weight: 600; color: #38bdf8; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    details.mapel-acc > summary::after { content: "+"; font-weight: bold; font-size: 0.95rem; }
+    details.mapel-acc[open] > summary::after { content: "−"; }
+
+    /* Tombol Item ATP */
+    .atp-btn { width: 100%; background: transparent; border: 1px solid transparent; color: #cbd5e1; padding: 0.55rem 0.6rem; border-radius: 6px; text-align: left; cursor: pointer; margin-bottom: 0.25rem; display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.82rem; transition: background 0.15s; }
     .atp-btn:hover { background: #1e293b; color: #fff; }
     .atp-btn.active { background: #0c4a6e; border-color: var(--accent); color: #fff; font-weight: 600; }
-    .atp-badge { background: #334155; color: #e2e8f0; font-size: 0.72rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; margin-top: 2px; }
+    .atp-badge { background: #334155; color: #e2e8f0; font-size: 0.68rem; font-weight: 700; padding: 2px 5px; border-radius: 4px; flex-shrink: 0; margin-top: 2px; }
     .atp-btn.active .atp-badge { background: var(--accent); color: #0c4a6e; }
     .atp-btn.done .atp-badge { background: var(--success); color: #064e3b; }
 
-    /* Konten Utama Kanan */
-    .main-content { flex: 1; padding: 1.5rem 2rem; max-width: 960px; margin: 0 auto; width: 100%; }
+    /* Konten Utama */
+    .main-content { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; }
     .panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
     h2 { font-size: 1.2rem; color: #f1f5f9; margin: 0 0 0.4rem 0; }
 
-    /* Identitas Siswa */
     .grid-identitas { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; margin-top: 0.8rem; }
     input, select, textarea { width: 100%; padding: 0.65rem; border-radius: 6px; border: 1px solid #475569; background: var(--bg-dark); color: #fff; font-size: 0.92rem; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
@@ -60,7 +81,7 @@
     .strip-warna { width: 20px; height: 13px; border-radius: 3px; border: 1px solid #94a3b8; display: inline-block; }
     .slot-rakit .item-drag::before { counter-increment: pin-counter; content: "Pin " counter(pin-counter); background: var(--accent); color: #0c4a6e; font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-right: 8px; }
 
-    /* Terminal CLI */
+    /* Terminal CLI Universal */
     .cli-window { background: #020617; border: 1px solid #334155; border-radius: 8px; font-family: 'Courier New', monospace; overflow: hidden; margin-top: 1rem; }
     .cli-header { background: #0f172a; padding: 0.5rem 1rem; font-size: 0.8rem; color: #94a3b8; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; }
     .cli-output { padding: 1rem; height: 220px; overflow-y: auto; font-size: 0.88rem; color: #e2e8f0; white-space: pre-wrap; }
@@ -83,96 +104,169 @@
     .refleksi-box { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--border); display: none; }
     .lab-section { display: none; }
     .lab-section.active { display: block; }
-
-    /* Responsif Mobile */
-    @media (max-width: 820px) {
-      .app-layout { flex-direction: column; }
-      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
-      .main-content { padding: 1rem; }
-    }
   </style>
 </head>
 <body>
 
-<div class="app-layout">
+  <!-- Sensor Hover di Tepi Kiri Layar -->
+  <div class="hover-sensor" onmouseenter="bukaSidebar()"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <button type="button" class="toggle-sidebar-btn" onclick="toggleSidebar()">
+      <span>☰</span> <span>Daftar TP / ATP (Fase E & F)</span>
+    </button>
+    <div class="active-breadcrumb" id="topbarInfo">Fase F (XI) &bull; Pemasangan Perangkat Jaringan</div>
+  </header>
+
   <!-- ========================================================= -->
-  <!-- SIDEBAR KIRI: DAFTAR MAPEL & URUTAN ATP                   -->
+  <!-- SIDEBAR AUTO-HIDE: KURIKULUM LENGKAP FASE E & F (XI-XII)  -->
   <!-- ========================================================= -->
-  <aside class="sidebar">
-    <div class="brand-box">
-      <h1>Lab Virtual TKJ SMK</h1>
-      <small>Kurikulum Merdeka &bull; Fase F</small>
+  <aside class="sidebar" id="sidebarNav" onmouseleave="autoHideSidebar()">
+    <div class="sidebar-header">
+      <div>
+        <h1>Kurikulum TKJ SMK</h1>
+        <small style="color:#94a3b8;">Pilih Fase & Urutan TP/ATP</small>
+      </div>
+      <button type="button" class="close-btn" onclick="tutupSidebar()">✕</button>
     </div>
 
-    <!-- MAPEL 1 -->
-    <div class="mapel-group">
-      <div class="mapel-title">1. Pemasangan Perangkat Jaringan</div>
-      <button type="button" class="atp-btn active" id="nav-atp1_1" onclick="pilihATP('atp1_1')">
-        <span class="atp-badge">ATP 1.1</span>
-        <span>Pengkabelan UTP Straight (T568B)</span>
-      </button>
-      <button type="button" class="atp-btn" id="nav-atp1_2" onclick="pilihATP('atp1_2')">
-        <span class="atp-badge">ATP 1.2</span>
-        <span>Pengkabelan UTP Cross-Over (T568A)</span>
-      </button>
-    </div>
+    <!-- FASE E (KELAS X) -->
+    <details class="fase-acc">
+      <summary>FASE E — Kelas X TJKT</summary>
+      <details class="mapel-acc" open>
+        <summary>Dasar-Dasar Teknik Jaringan</summary>
+        <button type="button" class="atp-btn" id="nav-fe_1" onclick="pilihATP('fe_1')">
+          <span class="atp-badge">TP E.1</span>
+          <span>Pengenalan CLI Linux Dasar & Navigasi Direktori</span>
+        </button>
+        <button type="button" class="atp-btn" id="nav-fe_2" onclick="pilihATP('fe_2')">
+          <span class="atp-badge">TP E.2</span>
+          <span>Pengkabelan UTP Straight-Through (T568B)</span>
+        </button>
+        <button type="button" class="atp-btn" id="nav-fe_3" onclick="pilihATP('fe_3')">
+          <span class="atp-badge">TP E.3</span>
+          <span>Pengujian Konektivitas Jaringan (Ping & Traceroute)</span>
+        </button>
+      </details>
+    </details>
 
-    <!-- MAPEL 2 -->
-    <div class="mapel-group">
-      <div class="mapel-title">2. Konfigurasi Perangkat Jaringan</div>
-      <button type="button" class="atp-btn" id="nav-atp2_1" onclick="pilihATP('atp2_1')">
-        <span class="atp-badge">ATP 2.1</span>
-        <span>MikroTik: IP Address, Route & DNS</span>
-      </button>
-      <button type="button" class="atp-btn" id="nav-atp2_2" onclick="pilihATP('atp2_2')">
-        <span class="atp-badge">ATP 2.2</span>
-        <span>MikroTik: DHCP Server & Firewall NAT</span>
-      </button>
-    </div>
+    <!-- FASE F — KELAS XI TKJ -->
+    <details class="fase-acc" open>
+      <summary>FASE F — Kelas XI TKJ</summary>
+      
+      <details class="mapel-acc" open>
+        <summary>1. Pemasangan Perangkat Jaringan</summary>
+        <button type="button" class="atp-btn active" id="nav-f11_1" onclick="pilihATP('f11_1')">
+          <span class="atp-badge">ATP 1.1</span>
+          <span>Pengkabelan UTP Straight (T568B 8-Pin)</span>
+        </button>
+        <button type="button" class="atp-btn" id="nav-f11_2" onclick="pilihATP('f11_2')">
+          <span class="atp-badge">ATP 1.2</span>
+          <span>Pengkabelan UTP Cross-Over (T568A)</span>
+        </button>
+      </details>
 
-    <!-- MAPEL 3 -->
-    <div class="mapel-group">
-      <div class="mapel-title">3. Administrasi Sistem Jaringan</div>
-      <button type="button" class="atp-btn" id="nav-atp3_1" onclick="pilihATP('atp3_1')">
-        <span class="atp-badge">ATP 3.1</span>
-        <span>Debian 13: Konfigurasi IP Statis</span>
-      </button>
-      <button type="button" class="atp-btn" id="nav-atp3_2" onclick="pilihATP('atp3_2')">
-        <span class="atp-badge">ATP 3.2</span>
-        <span>Debian 13: Hak Akses & Web Server Nginx</span>
-      </button>
-    </div>
+      <details class="mapel-acc">
+        <summary>2. Konfigurasi Perangkat Jaringan</summary>
+        <button type="button" class="atp-btn" id="nav-f11_3" onclick="pilihATP('f11_3')">
+          <span class="atp-badge">ATP 2.1</span>
+          <span>MikroTik: IP Address, Default Route & DNS</span>
+        </button>
+        <button type="button" class="atp-btn" id="nav-f11_4" onclick="pilihATP('f11_4')">
+          <span class="atp-badge">ATP 2.2</span>
+          <span>MikroTik: DHCP Server & Firewall NAT Masquerade</span>
+        </button>
+      </details>
+
+      <details class="mapel-acc">
+        <summary>3. Administrasi Sistem Jaringan (XI)</summary>
+        <button type="button" class="atp-btn" id="nav-f11_5" onclick="pilihATP('f11_5')">
+          <span class="atp-badge">ATP 3.1</span>
+          <span>Debian 13: Konfigurasi IP Statis & Restart Service</span>
+        </button>
+        <button type="button" class="atp-btn" id="nav-f11_6" onclick="pilihATP('f11_6')">
+          <span class="atp-badge">ATP 3.2</span>
+          <span>Debian 13: Manajemen User & Hak Akses (chmod)</span>
+        </button>
+      </details>
+    </details>
+
+    <!-- FASE F — KELAS XII TKJ -->
+    <details class="fase-acc">
+      <summary>FASE F — Kelas XII TKJ</summary>
+
+      <details class="mapel-acc" open>
+        <summary>1. Konfigurasi Jaringan Lanjut</summary>
+        <button type="button" class="atp-btn" id="nav-f12_1" onclick="pilihATP('f12_1')">
+          <span class="atp-badge">ATP 4.1</span>
+          <span>MikroTik: Manajemen Bandwidth (Simple Queue)</span>
+        </button>
+        <button type="button" class="atp-btn" id="nav-f12_2" onclick="pilihATP('f12_2')">
+          <span class="atp-badge">ATP 4.2</span>
+          <span>MikroTik: Konfigurasi VLAN & Bridging</span>
+        </button>
+      </details>
+
+      <details class="mapel-acc">
+        <summary>2. Administrasi Layanan Server (XII)</summary>
+        <button type="button" class="atp-btn" id="nav-f12_3" onclick="pilihATP('f12_3')">
+          <span class="atp-badge">ATP 5.1</span>
+          <span>Debian 13: Instalasi & Konfigurasi Web Server Nginx</span>
+        </button>
+        <button type="button" class="atp-btn" id="nav-f12_4" onclick="pilihATP('f12_4')">
+          <span class="atp-badge">ATP 5.2</span>
+          <span>Debian 13: Konfigurasi DNS Server (Bind9)</span>
+        </button>
+      </details>
+
+      <details class="mapel-acc">
+        <summary>3. Keamanan Jaringan</summary>
+        <button type="button" class="atp-btn" id="nav-f12_5" onclick="pilihATP('f12_5')">
+          <span class="atp-badge">ATP 6.1</span>
+          <span>Firewall Filter Rule (Blokir Ping & Akses SSH)</span>
+        </button>
+      </details>
+    </details>
   </aside>
 
   <!-- ========================================================= -->
-  <!-- AREA KONTEN KANAN: IDENTITAS & WORKSPACE SIMULASI         -->
+  <!-- AREA KERJA UTAMA (OTOMATIS LEBAR PENUH SAAT SIDEBAR HIDE) -->
   <!-- ========================================================= -->
-  <main class="main-content">
-    
-    <!-- PANEL IDENTITAS SISWA -->
+  <main class="main-content" onclick="tutupSidebar()">
+
+    <!-- IDENTITAS SISWA -->
     <div class="panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
         <strong style="color:var(--accent);">Identitas Peserta Didik</strong>
-        <small style="color:#94a3b8;">Pilih urutan ATP pada menu sidebar di sebelah kiri</small>
+        <small style="color:#94a3b8;">Arahkan kursor ke tepi kiri atau klik tombol menu atas untuk ganti TP/ATP</small>
       </div>
       <div class="grid-identitas">
         <input type="text" id="nis" placeholder="NIS / Nomor Absen (Wajib)">
         <input type="text" id="nama" placeholder="Nama Lengkap Siswa (Wajib)">
         <select id="kelas">
-          <option value="XI TKJ 1">XI TKJ 1</option>
-          <option value="XI TKJ 2">XI TKJ 2</option>
-          <option value="XII TKJ 1">XII TKJ 1</option>
-          <option value="XII TKJ 2">XII TKJ 2</option>
+          <optgroup label="Fase E (Kelas X)">
+            <option value="X TJKT 1">X TJKT 1</option>
+            <option value="X TJKT 2">X TJKT 2</option>
+          </optgroup>
+          <optgroup label="Fase F (Kelas XI)">
+            <option value="XI TKJ 1" selected>XI TKJ 1</option>
+            <option value="XI TKJ 2">XI TKJ 2</option>
+          </optgroup>
+          <optgroup label="Fase F (Kelas XII)">
+            <option value="XII TKJ 1">XII TKJ 1</option>
+            <option value="XII TKJ 2">XII TKJ 2</option>
+          </optgroup>
         </select>
       </div>
     </div>
 
     <!-- ========================================================= -->
-    <!-- ENGINE A: SIMULASI CRIMPING (DIPAKAI ATP 1.1 & ATP 1.2)   -->
+    <!-- ENGINE 1: SIMULASI CRIMPING (UNTUK TP E.2, ATP 1.1, 1.2)  -->
     <!-- ========================================================= -->
     <div id="sec-crimping" class="panel lab-section active">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 id="title-crimping">ATP 1.1: Pengkabelan UTP Standar EIA/TIA-568B</h2>
+        <h2 id="title-crimping">ATP 1.1: Pengkabelan UTP Straight (T568B)</h2>
         <span>Uji: <strong id="uji-crimping" style="color:var(--accent);">0</strong>x</span>
       </div>
       <div class="tp-banner" id="tp-crimping"></div>
@@ -205,108 +299,34 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- ENGINE B: TERMINAL MIKROTIK (DIPAKAI ATP 2.1 & ATP 2.2)   -->
+    <!-- ENGINE 2: UNIVERSAL CLI SIMULATOR (MIKROTIK & DEBIAN 13)  -->
     <!-- ========================================================= -->
-    <div id="sec-mikrotik" class="panel lab-section">
+    <div id="sec-cli" class="panel lab-section">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 id="title-mikrotik">ATP 2.1: Konfigurasi Dasar RouterOS</h2>
-        <span>Uji: <strong id="uji-mikrotik" style="color:var(--accent);">0</strong>x</span>
+        <h2 id="title-cli">Judul Modul CLI</h2>
+        <span>Uji: <strong id="uji-cli" style="color:var(--accent);">0</strong>x</span>
       </div>
-      <div class="tp-banner" id="tp-mikrotik"></div>
+      <div class="tp-banner" id="tp-cli"></div>
 
-      <div class="checklist-tugas" id="tasks-mikrotik"></div>
+      <div class="checklist-tugas" id="tasks-cli"></div>
 
       <div class="cli-window">
-        <div class="cli-header"><span>MikroTik RouterOS v7.16 Terminal</span><span>admin@MikroTik</span></div>
-        <div class="cli-output" id="mt-output">MikroTik RouterOS 7.16 (c) 1999-2026
-Masukkan perintah konfigurasi sesuai daftar tugas di atas lalu tekan Enter.
-</div>
+        <div class="cli-header">
+          <span id="cli-os-label">Terminal Simulator</span>
+          <span id="cli-user-label">session</span>
+        </div>
+        <div class="cli-output" id="cli-output"></div>
         <div class="cli-input-bar">
-          <span class="cli-prompt">[admin@MikroTik] &gt;</span>
-          <input type="text" class="cli-input" id="mt-input" placeholder="Ketik perintah RouterOS..." onkeydown="if(event.key==='Enter') runMikrotikCmd()">
+          <span class="cli-prompt" id="cli-prompt">$</span>
+          <input type="text" class="cli-input" id="cli-input" placeholder="Ketik perintah CLI sesuai skenario lalu tekan Enter..." onkeydown="if(event.key==='Enter') runUniversalCli()">
         </div>
       </div>
 
       <div class="btn-group">
-        <button type="button" class="action-btn btn-reset" onclick="resetMikrotik()">Reset Terminal</button>
-        <button type="button" class="action-btn btn-uji" onclick="ujiMikrotik()">Verifikasi Konfigurasi Router</button>
+        <button type="button" class="action-btn btn-reset" onclick="resetUniversalCli()">Reset Terminal</button>
+        <button type="button" class="action-btn btn-uji" onclick="ujiUniversalCli()">Verifikasi Hasil Praktik</button>
       </div>
-      <div class="log-box" id="log-mikrotik">> Selesaikan seluruh perintah di terminal, lalu klik Verifikasi.</div>
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- ENGINE C1: DEBIAN 13 IP STATIS (ATP 3.1)                  -->
-    <!-- ========================================================= -->
-    <div id="sec-debian-net" class="panel lab-section">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2>ATP 3.1: Konfigurasi IP Statis Server Debian 13 (Trixie)</h2>
-        <span>Uji: <strong id="uji-atp3_1" style="color:var(--accent);">0</strong>x</span>
-      </div>
-      <div class="tp-banner" id="tp-atp3_1"></div>
-
-      <div style="background:#020617; border:1px solid #334155; border-radius:8px; padding:1rem; font-family:monospace; font-size:0.88rem; margin-top:1rem;">
-        <div style="color:#64748b; margin-bottom:0.5rem;"># File: /etc/network/interfaces (Set IP: 10.10.10.2, Mask: 255.255.255.0, GW: 10.10.10.1)</div>
-        <div>auto lo</div>
-        <div style="margin-bottom:0.7rem;">iface lo inet loopback</div>
-        <div>auto ens33</div>
-        <div style="margin-bottom:0.4rem;">iface ens33 inet <input type="text" id="deb-method" placeholder="static" style="width:100px; padding:2px 6px; font-family:monospace; display:inline;"></div>
-        <div style="padding-left:1.5rem; margin-bottom:0.4rem;">address <input type="text" id="deb-ip" placeholder="10.10.10.x" style="width:140px; padding:2px 6px; font-family:monospace; display:inline;"></div>
-        <div style="padding-left:1.5rem; margin-bottom:0.4rem;">netmask <input type="text" id="deb-mask" placeholder="255.255.255.x" style="width:140px; padding:2px 6px; font-family:monospace; display:inline;"></div>
-        <div style="padding-left:1.5rem;">gateway <input type="text" id="deb-gw" placeholder="10.10.10.x" style="width:140px; padding:2px 6px; font-family:monospace; display:inline;"></div>
-      </div>
-
-      <div class="cli-window">
-        <div class="cli-header"><span>Debian 13 (trixie) Root Shell</span><span>root@debian13:~#</span></div>
-        <div class="cli-output" id="deb1-output">Linux debian13 6.12.0-amd64 #1 SMP Debian 13 (Trixie)
-Jalankan 'systemctl restart networking' setelah mengisi parameter di atas.
-</div>
-        <div class="cli-input-bar">
-          <span class="cli-prompt">root@debian13:~#</span>
-          <input type="text" class="cli-input" id="deb1-input" placeholder="Ketik systemctl restart networking..." onkeydown="if(event.key==='Enter') runDeb1Cmd()">
-        </div>
-      </div>
-
-      <div class="btn-group">
-        <button type="button" class="action-btn btn-reset" onclick="resetDeb1()">Reset</button>
-        <button type="button" class="action-btn btn-uji" onclick="ujiDeb1()">Cek Status Interface (ip a)</button>
-      </div>
-      <div class="log-box" id="log-atp3_1">> Lengkapi file konfigurasi dan restart layanan networking.</div>
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- ENGINE C2: DEBIAN 13 WEB SERVER & PERMISSION (ATP 3.2)    -->
-    <!-- ========================================================= -->
-    <div id="sec-debian-web" class="panel lab-section">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2>ATP 3.2: Hak Akses Direktori & Web Server Nginx (Debian 13)</h2>
-        <span>Uji: <strong id="uji-atp3_2" style="color:var(--accent);">0</strong>x</span>
-      </div>
-      <div class="tp-banner" id="tp-atp3_2"></div>
-
-      <div class="checklist-tugas">
-        <strong>Skenario Administrasi Server Web Debian 13:</strong>
-        <ol style="margin:0.4rem 0 0 0; padding-left:1.3rem;">
-          <li id="d2-step1">Instal paket web server Nginx: <code>apt install nginx -y</code></li>
-          <li id="d2-step2">Ubah hak akses direktori web menjadi <code>755</code>: <code>chmod -R 755 /var/www/html</code></li>
-          <li id="d2-step3">Aktifkan layanan Nginx agar berjalan otomatis: <code>systemctl enable --now nginx</code></li>
-        </ol>
-      </div>
-
-      <div class="cli-window">
-        <div class="cli-header"><span>Debian 13 (trixie) Root Shell — Web Server Lab</span><span>root@debian13:~#</span></div>
-        <div class="cli-output" id="deb2-output">root@debian13:~# siap menerima perintah administrasi paket & permission...
-</div>
-        <div class="cli-input-bar">
-          <span class="cli-prompt">root@debian13:~#</span>
-          <input type="text" class="cli-input" id="deb2-input" placeholder="Ketik perintah Linux Debian 13..." onkeydown="if(event.key==='Enter') runDeb2Cmd()">
-        </div>
-      </div>
-
-      <div class="btn-group">
-        <button type="button" class="action-btn btn-reset" onclick="resetDeb2()">Reset Terminal</button>
-        <button type="button" class="action-btn btn-uji" onclick="ujiDeb2()">Uji HTTP Status (curl localhost)</button>
-      </div>
-      <div class="log-box" id="log-atp3_2">> Jalankan ke-3 langkah instalasi dan hak akses Nginx di terminal.</div>
+      <div class="log-box" id="log-cli">> Selesaikan seluruh langkah pada daftar tugas di terminal, lalu klik Verifikasi.</div>
     </div>
 
     <!-- ========================================================= -->
@@ -327,119 +347,300 @@ Jalankan 'systemctl restart networking' setelah mengisi parameter di atas.
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbx-EzsfjyRSY3OCRwl_EiZdDJuV-eYPWCKHSLg_9wFqdt-b5P1GBvH8kn7XxYNabMMYSQ/exec";
 
-  // Database Kurikulum: TP, ATP, Kunci, dan Soal Refleksi per Modul
+  /* =========================================================
+     KONTROL SIDEBAR AUTO-HIDE
+     ========================================================= */
+  let sidebarPinned = false;
+  function bukaSidebar() {
+    document.getElementById('sidebarNav').classList.add('open');
+  }
+  function tutupSidebar() {
+    sidebarPinned = false;
+    document.getElementById('sidebarNav').classList.remove('open');
+  }
+  function toggleSidebar() {
+    const sb = document.getElementById('sidebarNav');
+    sidebarPinned = !sb.classList.contains('open');
+    sb.classList.toggle('open');
+  }
+  function autoHideSidebar() {
+    if (!sidebarPinned) {
+      document.getElementById('sidebarNav').classList.remove('open');
+    }
+  }
+
+  /* =========================================================
+     DATABASE KURIKULUM LENGKAP FASE E & FASE F (XI - XII)
+     ========================================================= */
   const KURIKULUM = {
-    atp1_1: {
-      section: 'sec-crimping',
+    // --- FASE E (KELAS X) ---
+    fe_1: {
+      engine: 'cli',
+      fase: 'Fase E (Kelas X)',
+      mapel: 'Dasar-Dasar TJKT',
+      skenario: 'TP E.1 - CLI Linux Dasar & Navigasi Direktori',
+      title: 'TP E.1: Pengenalan Perintah Dasar Linux Debian',
+      tp: '<strong>Tujuan Pembelajaran (TP E.1):</strong> Peserta didik mampu menggunakan perintah dasar manajemen berkas dan direktori pada sistem operasi berbasis teks (CLI).',
+      osLabel: 'Debian 13 (Trixie) Bash Shell',
+      prompt: 'siswa@debian13:~$',
+      tasks: [
+        { teks: 'Buat direktori baru bernama <code>praktik_tkj</code> &rarr; <code>mkdir praktik_tkj</code>', cek: c => c === 'mkdir praktik_tkj', out: 'Direktori praktik_tkj berhasil dibuat.' },
+        { teks: 'Masuk ke dalam direktori tersebut &rarr; <code>cd praktik_tkj</code>', cek: c => c === 'cd praktik_tkj', out: 'Berpindah ke ~/praktik_tkj.' },
+        { teks: 'Buat file kosong bernama <code>biodata.txt</code> &rarr; <code>touch biodata.txt</code>', cek: c => c === 'touch biodata.txt', out: 'File biodata.txt berhasil dibuat.' }
+      ],
+      refleksi: 'Jelaskan perbedaan fungsi perintah "mkdir", "cd", dan "touch" pada antarmuka baris perintah (CLI) Linux!'
+    },
+    fe_2: {
+      engine: 'crimping',
+      fase: 'Fase E (Kelas X)',
+      mapel: 'Dasar-Dasar TJKT',
+      skenario: 'TP E.2 - Pengkabelan UTP T568B Dasar',
+      title: 'TP E.2: Pengenalan Kode Warna Kabel UTP Standar T568B',
+      tp: '<strong>Tujuan Pembelajaran (TP E.2):</strong> Peserta didik mampu mengidentifikasi dan menyusun 8 kode warna kabel UTP standar <b>EIA/TIA-568B</b> dengan teliti.',
+      kunci: ["Putih-Oranye", "Oranye", "Putih-Hijau", "Biru", "Putih-Biru", "Hijau", "Putih-Cokelat", "Cokelat"],
+      refleksi: 'Mengapa pasangan kabel di dalam UTP dibuat saling berpilin (twisted) dan tidak lurus sejajar?'
+    },
+    fe_3: {
+      engine: 'cli',
+      fase: 'Fase E (Kelas X)',
+      mapel: 'Dasar-Dasar TJKT',
+      skenario: 'TP E.3 - Pengujian Konektivitas Jaringan',
+      title: 'TP E.3: Diagnostik Konektivitas Jaringan (Ping & IP)',
+      tp: '<strong>Tujuan Pembelajaran (TP E.3):</strong> Peserta didik mampu memeriksa konfigurasi alamat IP perangkat dan menguji konektivitas jaringan menggunakan utilitas CLI.',
+      osLabel: 'Debian 13 Network Diagnostic Terminal',
+      prompt: 'siswa@debian13:~$',
+      tasks: [
+        { teks: 'Tampilkan alamat IP interface jaringan &rarr; <code>ip a</code>', cek: c => c === 'ip a' || c === 'ip addr', out: '2: eth0: inet 192.168.1.15/24 brd 192.168.1.255 scope global eth0' },
+        { teks: 'Uji koneksi ke gateway lokal &rarr; <code>ping 192.168.1.1</code>', cek: c => c.startsWith('ping 192.168.1.1'), out: '64 bytes from 192.168.1.1: icmp_seq=1 ttl=64 time=1.2 ms (Reply)' },
+        { teks: 'Lacak jalur paket menuju DNS Google &rarr; <code>traceroute 8.8.8.8</code>', cek: c => c === 'traceroute 8.8.8.8', out: '1  192.168.1.1 (1.1 ms)  2  10.20.0.1 (5.4 ms)  3  8.8.8.8 (14.2 ms)' }
+      ],
+      refleksi: 'Apa perbedaan informasi yang dihasilkan oleh perintah "ping" dengan perintah "traceroute"?'
+    },
+
+    // --- FASE F KELAS XI TKJ ---
+    f11_1: {
+      engine: 'crimping',
+      fase: 'Fase F (Kelas XI)',
       mapel: 'Pemasangan Perangkat Jaringan',
       skenario: 'ATP 1.1 - Pengkabelan UTP Straight (T568B)',
-      title: 'ATP 1.1: Pengkabelan UTP Standar EIA/TIA-568B (Straight-Through)',
-      tp: '<strong>Tujuan Pembelajaran (TP 1.1):</strong> Peserta didik mampu mengidentifikasi dan menyusun 8 urat kabel UTP sesuai standar internasional <b>EIA/TIA-568B</b> (Putih-Oranye s.d. Cokelat) untuk menghubungkan perangkat jaringan yang berbeda jenis.',
+      title: 'ATP 1.1: Pengkabelan UTP Straight-Through (Standar T568B)',
+      tp: '<strong>Tujuan Pembelajaran (ATP 1.1):</strong> Peserta didik mampu merakit konektor RJ-45 menggunakan standar <b>EIA/TIA-568B</b> untuk menghubungkan perangkat jaringan berbeda jenis (PC ke Switch).',
       kunci: ["Putih-Oranye", "Oranye", "Putih-Hijau", "Biru", "Putih-Biru", "Hijau", "Putih-Cokelat", "Cokelat"],
-      percobaan: 0, berhasil: false,
-      refleksi: 'Sebutkan 2 contoh perangkat jaringan yang dihubungkan menggunakan kabel Straight-Through (T568B) dan jelaskan mengapa tidak terjadi tabrakan sinyal (collision) pada pin TX/RX!'
+      refleksi: 'Sebutkan 2 contoh perangkat jaringan yang dihubungkan menggunakan kabel Straight-Through (T568B) dan jelaskan alasannya!'
     },
-    atp1_2: {
-      section: 'sec-crimping',
+    f11_2: {
+      engine: 'crimping',
+      fase: 'Fase F (Kelas XI)',
       mapel: 'Pemasangan Perangkat Jaringan',
       skenario: 'ATP 1.2 - Pengkabelan UTP Cross-Over (T568A)',
-      title: 'ATP 1.2: Pengkabelan UTP Standar EIA/TIA-568A (Ujung Kedua Cross-Over)',
-      tp: '<strong>Tujuan Pembelajaran (TP 1.2):</strong> Peserta didik mampu menyusun urutan warna standar <b>EIA/TIA-568A</b> (menukar pasangan hijau dan oranye) sebagai ujung kedua kabel <i>Cross-Over</i> untuk menghubungkan perangkat sejenis.',
+      title: 'ATP 1.2: Pengkabelan UTP Cross-Over (Standar T568A)',
+      tp: '<strong>Tujuan Pembelajaran (ATP 1.2):</strong> Peserta didik mampu menyusun urutan warna standar <b>EIA/TIA-568A</b> (menukar pin TX dan RX) untuk menghubungkan perangkat sejenis.',
       kunci: ["Putih-Hijau", "Hijau", "Putih-Oranye", "Biru", "Putih-Biru", "Oranye", "Putih-Cokelat", "Cokelat"],
-      percobaan: 0, berhasil: false,
-      refleksi: 'Pin nomor berapa saja yang posisinya ditukar antara standar T568B dan T568A pada kabel Cross-Over, dan sebutkan 2 contoh perangkat sejenis yang membutuhkan kabel ini!'
+      refleksi: 'Pin nomor berapa saja yang ditukar antara standar T568B dan T568A pada kabel Cross-Over?'
     },
-    atp2_1: {
-      section: 'sec-mikrotik',
+    f11_3: {
+      engine: 'cli',
+      fase: 'Fase F (Kelas XI)',
       mapel: 'Konfigurasi Perangkat Jaringan',
       skenario: 'ATP 2.1 - MikroTik IP Address, Route & DNS',
       title: 'ATP 2.1: Konfigurasi Dasar RouterOS MikroTik (IP, Gateway & DNS)',
-      tp: '<strong>Tujuan Pembelajaran (TP 2.1):</strong> Peserta didik mampu mengonfigurasi alamat IP interface WAN (<code>ether1</code>), <i>Default Gateway</i>, dan <i>DNS Server</i> melalui CLI RouterOS.',
-      tasksHtml: `<strong>Tugas Praktik CLI RouterOS (Selesaikan 3 perintah):</strong>
-        <ol style="margin:0.4rem 0 0 0; padding-left:1.3rem;">
-          <li id="mt-t1">Pasang IP <code>192.168.1.2/24</code> pada <code>ether1</code> &rarr; <code>ip address add address=192.168.1.2/24 interface=ether1</code></li>
-          <li id="mt-t2">Tambahkan Gateway <code>192.168.1.1</code> &rarr; <code>ip route add gateway=192.168.1.1</code></li>
-          <li id="mt-t3">Atur DNS Server <code>8.8.8.8</code> &rarr; <code>ip dns set servers=8.8.8.8</code></li>
-        </ol>`,
-      steps: [false, false, false],
-      percobaan: 0, berhasil: false,
-      refleksi: 'Jelaskan fungsi perintah "ip route add gateway=192.168.1.1" pada MikroTik dan apa dampaknya jika parameter tersebut tidak diisi!'
+      tp: '<strong>Tujuan Pembelajaran (ATP 2.1):</strong> Peserta didik mampu mengonfigurasi alamat IP WAN (<code>ether1</code>), <i>Default Gateway</i>, dan <i>DNS Server</i> melalui CLI RouterOS.',
+      osLabel: 'MikroTik RouterOS v7.16 Terminal',
+      prompt: '[admin@MikroTik] >',
+      tasks: [
+        { teks: 'Pasang IP WAN <code>192.168.1.2/24</code> pada <code>ether1</code> &rarr; <code>ip address add address=192.168.1.2/24 interface=ether1</code>', cek: c => c.includes('ip address add') && c.includes('192.168.1.2/24') && c.includes('ether1'), out: '[OK] IP Address 192.168.1.2/24 terpasang pada ether1.' },
+        { teks: 'Tambahkan Gateway <code>192.168.1.1</code> &rarr; <code>ip route add gateway=192.168.1.1</code>', cek: c => c.includes('ip route add') && c.includes('192.168.1.1'), out: '[OK] Default route gateway=192.168.1.1 ditambahkan.' },
+        { teks: 'Atur DNS Server <code>8.8.8.8</code> &rarr; <code>ip dns set servers=8.8.8.8</code>', cek: c => c.includes('ip dns set') && c.includes('8.8.8.8'), out: '[OK] DNS Server 8.8.8.8 aktif.' }
+      ],
+      refleksi: 'Mengapa pada konfigurasi router MikroTik kita wajib mengisi IP Route (Gateway) meskipun IP Address pada ether1 sudah terpasang?'
     },
-    atp2_2: {
-      section: 'sec-mikrotik',
+    f11_4: {
+      engine: 'cli',
+      fase: 'Fase F (Kelas XI)',
       mapel: 'Konfigurasi Perangkat Jaringan',
       skenario: 'ATP 2.2 - MikroTik DHCP Server & Firewall NAT',
-      title: 'ATP 2.2: Berbagi Koneksi Internet (DHCP Server & Firewall NAT)',
-      tp: '<strong>Tujuan Pembelajaran (TP 2.2):</strong> Peserta didik mampu mengonfigurasi IP jaringan lokal (LAN) pada <code>ether2</code> dan mengaktifkan aturan <i>Firewall NAT Masquerade</i> agar klien LAN dapat mengakses internet.',
-      tasksHtml: `<strong>Tugas Praktik Firewall NAT & LAN (Selesaikan 3 perintah):</strong>
-        <ol style="margin:0.4rem 0 0 0; padding-left:1.3rem;">
-          <li id="mt-t1">Pasang IP LAN <code>192.168.10.1/24</code> pada <code>ether2</code> &rarr; <code>ip address add address=192.168.10.1/24 interface=ether2</code></li>
-          <li id="mt-t2">Aktifkan NAT Masquerade keluar via <code>ether1</code> &rarr; <code>ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade</code></li>
-          <li id="mt-t3">Aktifkan DNS Remote Request &rarr; <code>ip dns set allow-remote-requests=yes</code></li>
-        </ol>`,
-      steps: [false, false, false],
-      percobaan: 0, berhasil: false,
-      refleksi: 'Mengapa aturan Firewall NAT dengan action "masquerade" wajib dikonfigurasi agar komputer klien dengan IP Private (192.168.10.x) bisa mengakses internet?'
+      title: 'ATP 2.2: Berbagi Koneksi Internet (DHCP & Firewall NAT)',
+      tp: '<strong>Tujuan Pembelajaran (ATP 2.2):</strong> Peserta didik mampu mengonfigurasi IP jaringan lokal (<code>ether2</code>) serta mengaktifkan aturan <i>Firewall NAT Masquerade</i> agar klien terhubung ke internet.',
+      osLabel: 'MikroTik RouterOS v7.16 Terminal',
+      prompt: '[admin@MikroTik] >',
+      tasks: [
+        { teks: 'Pasang IP LAN <code>192.168.10.1/24</code> pada <code>ether2</code> &rarr; <code>ip address add address=192.168.10.1/24 interface=ether2</code>', cek: c => c.includes('ip address add') && c.includes('192.168.10.1/24') && c.includes('ether2'), out: '[OK] IP LAN 192.168.10.1/24 terpasang pada ether2.' },
+        { teks: 'Aktifkan NAT Masquerade via <code>ether1</code> &rarr; <code>ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade</code>', cek: c => c.includes('ip firewall nat add') && c.includes('srcnat') && c.includes('ether1') && c.includes('masquerade'), out: '[OK] Rule srcnat masquerade berhasil ditambahkan.' },
+        { teks: 'Aktifkan DNS Remote Requests &rarr; <code>ip dns set allow-remote-requests=yes</code>', cek: c => c.includes('ip dns set') && c.includes('allow-remote-requests=yes'), out: '[OK] Router siap melayani permintaan DNS dari klien LAN.' }
+      ],
+      refleksi: 'Jelaskan cara kerja action "masquerade" pada Firewall NAT ketika klien ber-IP Private mengakses server di internet!'
     },
-    atp3_1: {
-      section: 'sec-debian-net',
+    f11_5: {
+      engine: 'cli',
+      fase: 'Fase F (Kelas XI)',
       mapel: 'Administrasi Sistem Jaringan',
       skenario: 'ATP 3.1 - Debian 13 Konfigurasi IP Statis',
       title: 'ATP 3.1: Konfigurasi IP Statis Server Debian 13 (Trixie)',
-      tp: '<strong>Tujuan Pembelajaran (TP 3.1):</strong> Peserta didik mampu mengonfigurasi pengalamatan IP Statis pada berkas <code>/etc/network/interfaces</code> di Debian 13 dan menerapkan perubahan layanan jaringan.',
-      restarted: false,
-      percobaan: 0, berhasil: false,
-      refleksi: 'Mengapa sebuah server jaringan (seperti Web Server atau DNS Server) pada Debian 13 wajib menggunakan konfigurasi "inet static" dibandingkan "inet dhcp"?'
+      tp: '<strong>Tujuan Pembelajaran (ATP 3.1):</strong> Peserta didik mampu menetapkan alamat IP Statis pada interface <code>ens33</code> di Debian 13 dan menerapkan perubahan layanan jaringan.',
+      osLabel: 'Debian 13 (Trixie) Root Shell',
+      prompt: 'root@debian13:~#',
+      tasks: [
+        { teks: 'Tambahkan IP Statis <code>10.10.10.2/24</code> ke <code>ens33</code> &rarr; <code>ip addr add 10.10.10.2/24 dev ens33</code>', cek: c => c.includes('ip addr add 10.10.10.2/24 dev ens33') || c.includes('ip address add 10.10.10.2/24 dev ens33'), out: '[OK] IP 10.10.10.2/24 diterapkan pada ens33.' },
+        { teks: 'Tambahkan Default Gateway <code>10.10.10.1</code> &rarr; <code>ip route add default via 10.10.10.1</code>', cek: c => c.includes('ip route add default via 10.10.10.1'), out: '[OK] Default route via 10.10.10.1 aktif.' },
+        { teks: 'Restart layanan jaringan Debian 13 &rarr; <code>systemctl restart networking</code>', cek: c => c === 'systemctl restart networking', out: '[  OK  ] Restarting networking.service - Raise network interfaces.' }
+      ],
+      refleksi: 'Mengapa server jaringan pada Debian 13 wajib menggunakan IP Statis dibandingkan IP Dinamis (DHCP)?'
     },
-    atp3_2: {
-      section: 'sec-debian-web',
+    f11_6: {
+      engine: 'cli',
+      fase: 'Fase F (Kelas XI)',
       mapel: 'Administrasi Sistem Jaringan',
-      skenario: 'ATP 3.2 - Debian 13 Hak Akses & Web Server Nginx',
-      title: 'ATP 3.2: Manajemen Hak Akses & Web Server Nginx (Debian 13)',
-      tp: '<strong>Tujuan Pembelajaran (TP 3.2):</strong> Peserta didik mampu menginstal paket layanan web server <b>Nginx</b>, mengatur izin akses direktori root web (<code>chmod 755</code>), serta mengaktifkan layanan menggunakan <code>systemctl</code>.',
-      steps: [false, false, false],
-      percobaan: 0, berhasil: false,
-      refleksi: 'Jelaskan arti kode izin akses numerik "755" pada perintah "chmod -R 755 /var/www/html" untuk pemilik (owner), grup (group), dan pengguna lainnya (others)!'
+      skenario: 'ATP 3.2 - Debian 13 Manajemen User & Hak Akses',
+      title: 'ATP 3.2: Manajemen Pengguna & Izin Akses (chmod) Debian 13',
+      tp: '<strong>Tujuan Pembelajaran (ATP 3.2):</strong> Peserta didik mampu membuat akun pengguna baru serta mengatur kepemilikan dan izin akses direktori (<code>chmod 750</code>) pada Linux Debian 13.',
+      osLabel: 'Debian 13 (Trixie) Root Shell',
+      prompt: 'root@debian13:~#',
+      tasks: [
+        { teks: 'Buat user baru bernama <code>teknisi</code> &rarr; <code>adduser teknisi</code>', cek: c => c === 'adduser teknisi' || c === 'useradd teknisi', out: 'Adding user `teknisi` ... Done.' },
+        { teks: 'Buat direktori <code>/srv/data_rahasia</code> &rarr; <code>mkdir -p /srv/data_rahasia</code>', cek: c => c.includes('mkdir') && c.includes('/srv/data_rahasia'), out: 'Direktori /srv/data_rahasia dibuat.' },
+        { teks: 'Atur hak akses direktori menjadi <code>750</code> &rarr; <code>chmod 750 /srv/data_rahasia</code>', cek: c => c === 'chmod 750 /srv/data_rahasia', out: 'Permission /srv/data_rahasia diubah menjadi rwxr-x--- (750).' }
+      ],
+      refleksi: 'Jelaskan arti angka "7", "5", dan "0" pada perintah "chmod 750 /srv/data_rahasia"!'
+    },
+
+    // --- FASE F KELAS XII TKJ ---
+    f12_1: {
+      engine: 'cli',
+      fase: 'Fase F (Kelas XII)',
+      mapel: 'Konfigurasi Jaringan Lanjut',
+      skenario: 'ATP 4.1 - MikroTik Manajemen Bandwidth (Simple Queue)',
+      title: 'ATP 4.1: Limitasi Bandwidth Klien dengan Simple Queue MikroTik',
+      tp: '<strong>Tujuan Pembelajaran (ATP 4.1):</strong> Peserta didik mampu menerapkan manajemen bandwidth menggunakan fitur <i>Simple Queue</i> pada RouterOS untuk membatasi kecepatan upload dan download klien.',
+      osLabel: 'MikroTik RouterOS v7.16 Terminal',
+      prompt: '[admin@MikroTik] >',
+      tasks: [
+        { teks: 'Buat Simple Queue bernama <code>Lab-Komputer</code> untuk target <code>192.168.10.0/24</code> dengan limit <code>10M/10M</code> &rarr; <code>queue simple add name=Lab-Komputer target=192.168.10.0/24 max-limit=10M/10M</code>', cek: c => c.includes('queue simple add') && c.includes('192.168.10.0/24') && c.includes('10m/10m'), out: '[OK] Rule Simple Queue Lab-Komputer (10M/10M) aktif.' },
+        { teks: 'Periksa daftar antrean bandwidth &rarr; <code>queue simple print</code>', cek: c => c === 'queue simple print', out: '0  name="Lab-Komputer" target=192.168.10.0/24 max-limit=10M/10M' }
+      ],
+      refleksi: 'Apa dampak yang terjadi pada jaringan sekolah jika tidak diterapkan manajemen bandwidth (Simple Queue) pada router utama?'
+    },
+    f12_2: {
+      engine: 'cli',
+      fase: 'Fase F (Kelas XII)',
+      mapel: 'Konfigurasi Jaringan Lanjut',
+      skenario: 'ATP 4.2 - MikroTik Konfigurasi VLAN',
+      title: 'ATP 4.2: Segmentasi Jaringan Menggunakan VLAN di MikroTik',
+      tp: '<strong>Tujuan Pembelajaran (ATP 4.2):</strong> Peserta didik mampu membuat interface <i>Virtual LAN (VLAN)</i> dan memberikan pengalamatan IP terpisah untuk segmentasi lalu lintas jaringan.',
+      osLabel: 'MikroTik RouterOS v7.16 Terminal',
+      prompt: '[admin@MikroTik] >',
+      tasks: [
+        { teks: 'Buat interface <code>vlan10-guru</code> dengan <code>vlan-id=10</code> di <code>ether2</code> &rarr; <code>interface vlan add name=vlan10-guru vlan-id=10 interface=ether2</code>', cek: c => c.includes('interface vlan add') && c.includes('vlan-id=10') && c.includes('ether2'), out: '[OK] Interface VLAN ID 10 dibuat pada ether2.' },
+        { teks: 'Pasang IP <code>172.16.10.1/24</code> pada <code>vlan10-guru</code> &rarr; <code>ip address add address=172.16.10.1/24 interface=vlan10-guru</code>', cek: c => c.includes('ip address add') && c.includes('172.16.10.1/24') && c.includes('vlan10-guru'), out: '[OK] IP 172.16.10.1/24 terpasang pada vlan10-guru.' }
+      ],
+      refleksi: 'Sebutkan 2 keuntungan utama memisahkan jaringan Guru dan Siswa menggunakan VLAN dibandingkan menggabungkannya dalam satu broadcast domain!'
+    },
+    f12_3: {
+      engine: 'cli',
+      fase: 'Fase F (Kelas XII)',
+      mapel: 'Administrasi Layanan Server',
+      skenario: 'ATP 5.1 - Debian 13 Web Server Nginx',
+      title: 'ATP 5.1: Instalasi & Aktivasi Web Server Nginx di Debian 13',
+      tp: '<strong>Tujuan Pembelajaran (ATP 5.1):</strong> Peserta didik mampu menginstal paket layanan web server <b>Nginx</b> pada Debian 13 (Trixie), mengatur hak akses direktori web, dan mengaktifkan layanan secara otomatis.',
+      osLabel: 'Debian 13 (Trixie) Root Shell',
+      prompt: 'root@debian13:~#',
+      tasks: [
+        { teks: 'Instal paket Web Server Nginx &rarr; <code>apt install nginx -y</code>', cek: c => c.includes('apt install nginx') || c.includes('apt-get install nginx'), out: 'Setting up nginx (1.26.2-2) on Debian 13 (trixie)... [OK]' },
+        { teks: 'Ubah izin direktori <code>/var/www/html</code> ke <code>755</code> &rarr; <code>chmod -R 755 /var/www/html</code>', cek: c => c.includes('chmod') && c.includes('755') && c.includes('/var/www/html'), out: 'Hak akses /var/www/html diubah ke 0755.' },
+        { teks: 'Aktifkan layanan Nginx &rarr; <code>systemctl enable --now nginx</code>', cek: c => c.includes('systemctl enable --now nginx') || c.includes('systemctl start nginx'), out: 'nginx.service is active (running).' }
+      ],
+      refleksi: 'Port default nomor berapakah yang digunakan oleh Nginx untuk melayani protokol HTTP dan HTTPS?'
+    },
+    f12_4: {
+      engine: 'cli',
+      fase: 'Fase F (Kelas XII)',
+      mapel: 'Administrasi Layanan Server',
+      skenario: 'ATP 5.2 - Debian 13 DNS Server Bind9',
+      title: 'ATP 5.2: Konfigurasi DNS Server (Bind9) pada Debian 13',
+      tp: '<strong>Tujuan Pembelajaran (ATP 5.2):</strong> Peserta didik mampu menginstal layanan DNS Server <b>Bind9</b>, memvalidasi konfigurasi zona domain, dan menguji resolusi nama domain lokal.',
+      osLabel: 'Debian 13 (Trixie) Root Shell',
+      prompt: 'root@debian13:~#',
+      tasks: [
+        { teks: 'Instal paket DNS Server Bind9 &rarr; <code>apt install bind9 -y</code>', cek: c => c.includes('apt install bind9'), out: 'Setting up bind9 (1:9.20.0) on Debian 13... [OK]' },
+        { teks: 'Periksa sintaks konfigurasi Bind9 &rarr; <code>named-checkconf</code>', cek: c => c === 'named-checkconf', out: '[OK] Tidak ditemukan error sintaks pada named.conf.' },
+        { teks: 'Restart layanan Bind9 &rarr; <code>systemctl restart bind9</code>', cek: c => c === 'systemctl restart bind9', out: '[  OK  ] Restarting named.service (Bind9 DNS Server).' }
+      ],
+      refleksi: 'Jelaskan fungsi utama dari Record tipe "A" dan "CNAME" pada file zona konfigurasi DNS Server Bind9!'
+    },
+    f12_5: {
+      engine: 'cli',
+      fase: 'Fase F (Kelas XII)',
+      mapel: 'Keamanan Jaringan',
+      skenario: 'ATP 6.1 - Firewall Filter Rule (Blokir Ping/ICMP)',
+      title: 'ATP 6.1: Pengamanan Router Menggunakan Firewall Filter Rule',
+      tp: '<strong>Tujuan Pembelajaran (ATP 6.1):</strong> Peserta didik mampu menerapkan aturan <i>Firewall Filter</i> (chain=input, protocol=icmp, action=drop) untuk melindungi router dari serangan <i>ICMP Flood / Ping Sweep</i>.',
+      osLabel: 'MikroTik RouterOS v7.16 Firewall Terminal',
+      prompt: '[admin@MikroTik] >',
+      tasks: [
+        { teks: 'Blokir paket ICMP (Ping) menuju router dari <code>ether1</code> &rarr; <code>ip firewall filter add chain=input protocol=icmp in-interface=ether1 action=drop</code>', cek: c => c.includes('ip firewall filter add') && c.includes('chain=input') && c.includes('protocol=icmp') && c.includes('action=drop'), out: '[OK] Firewall Filter Rule (Drop ICMP Input) berhasil diaktifkan.' },
+        { teks: 'Tampilkan daftar aturan firewall aktif &rarr; <code>ip firewall filter print</code>', cek: c => c === 'ip firewall filter print', out: '0  chain=input action=drop protocol=icmp in-interface=ether1' }
+      ],
+      refleksi: 'Jelaskan perbedaan fungsi chain "input" dan chain "forward" pada konfigurasi Firewall Filter MikroTik!'
     }
   };
 
-  let currentATP = 'atp1_1';
+  // Inisialisasi status pengerjaan tiap ATP
+  Object.keys(KURIKULUM).forEach(k => {
+    KURIKULUM[k].percobaan = 0;
+    KURIKULUM[k].berhasil = false;
+    if (KURIKULUM[k].tasks) {
+      KURIKULUM[k].steps = KURIKULUM[k].tasks.map(() => false);
+    }
+  });
 
-  // Fungsi Navigasi Sidebar
+  let currentATP = 'f11_1';
+
+  /* =========================================================
+     NAVIGASI & RENDER MODUL ATP
+     ========================================================= */
   function pilihATP(atpId) {
     currentATP = atpId;
     const data = KURIKULUM[atpId];
 
-    // Update highlight tombol sidebar
+    // Update topbar info
+    document.getElementById('topbarInfo').innerHTML = `<strong>${data.fase}</strong> &bull; ${data.mapel}`;
+
+    // Highlight tombol aktif di sidebar
     document.querySelectorAll('.atp-btn').forEach(btn => btn.classList.remove('active'));
     document.getElementById('nav-' + atpId).classList.add('active');
 
-    // Sembunyikan semua section, tampilkan yang sesuai
+    // Sembunyikan semua section lab
     document.querySelectorAll('.lab-section').forEach(sec => sec.classList.remove('active'));
-    document.getElementById(data.section).classList.add('active');
 
-    // Muat konten spesifik ATP jika menggunakan Engine bersama (Crimping / MikroTik)
-    if (data.section === 'sec-crimping') {
+    if (data.engine === 'crimping') {
+      document.getElementById('sec-crimping').classList.add('active');
       document.getElementById('title-crimping').innerText = data.title;
       document.getElementById('tp-crimping').innerHTML = data.tp;
       document.getElementById('uji-crimping').innerText = data.percobaan;
-      resetCrimping(false); // Reset tampilan slot tanpa menghapus counter percobaan
-    } else if (data.section === 'sec-mikrotik') {
-      document.getElementById('title-mikrotik').innerText = data.title;
-      document.getElementById('tp-mikrotik').innerHTML = data.tp;
-      document.getElementById('tasks-mikrotik').innerHTML = data.tasksHtml;
-      document.getElementById('uji-mikrotik').innerText = data.percobaan;
-      // Tandai checklist jika sudah pernah dikerjakan pada sesi ini
-      data.steps.forEach((done, idx) => {
-        if (done) document.getElementById('mt-t' + (idx + 1)).classList.add('task-done');
+      resetCrimping(false);
+    } else {
+      document.getElementById('sec-cli').classList.add('active');
+      document.getElementById('title-cli').innerText = data.title;
+      document.getElementById('tp-cli').innerHTML = data.tp;
+      document.getElementById('uji-cli').innerText = data.percobaan;
+      document.getElementById('cli-os-label').innerText = data.osLabel;
+      document.getElementById('cli-user-label').innerText = data.fase;
+      document.getElementById('cli-prompt').innerText = data.prompt;
+      document.getElementById('cli-output').innerText = `${data.osLabel} siap.\nKetik perintah sesuai daftar skenario di atas lalu tekan Enter.\n`;
+      document.getElementById('log-cli').style.color = "#a7f3d0";
+      document.getElementById('log-cli').innerText = "> Selesaikan seluruh langkah pada daftar tugas di terminal, lalu klik Verifikasi.";
+
+      // Render daftar tugas spesifik ATP
+      let htmlList = `<strong>Skenario Praktik (${data.skenario}):</strong><ol style="margin:0.4rem 0 0 0; padding-left:1.3rem;">`;
+      data.tasks.forEach((t, idx) => {
+        const doneClass = data.steps[idx] ? 'task-done' : '';
+        htmlList += `<li id="cli-task-${idx}" class="${doneClass}">${t.teks}</li>`;
       });
-    } else if (atpId === 'atp3_1') {
-      document.getElementById('tp-atp3_1').innerHTML = data.tp;
-    } else if (atpId === 'atp3_2') {
-      document.getElementById('tp-atp3_2').innerHTML = data.tp;
+      htmlList += `</ol>`;
+      document.getElementById('tasks-cli').innerHTML = htmlList;
     }
 
     updateRefleksiPanel();
+    tutupSidebar(); // Auto-hide sidebar setelah siswa memilih ATP
   }
 
   function updateRefleksiPanel() {
@@ -460,7 +661,7 @@ Jalankan 'systemctl restart networking' setelah mengisi parameter di atas.
   }
 
   /* =========================================================
-     ENGINE A: CRIMPING (ATP 1.1 & ATP 1.2)
+     ENGINE 1: CRIMPING (DRAG & DROP / KLIK)
      ========================================================= */
   function allowDrop(ev) { ev.preventDefault(); }
   function drag(ev) {
@@ -521,188 +722,60 @@ Jalankan 'systemctl restart networking' setelah mengisi parameter di atas.
   }
 
   /* =========================================================
-     ENGINE B: MIKROTIK CLI (ATP 2.1 & ATP 2.2)
+     ENGINE 2: UNIVERSAL CLI EXECUTOR
      ========================================================= */
-  function runMikrotikCmd() {
+  function runUniversalCli() {
     const data = KURIKULUM[currentATP];
-    const input = document.getElementById('mt-input');
-    const out = document.getElementById('mt-output');
+    const input = document.getElementById('cli-input');
+    const out = document.getElementById('cli-output');
     const cmdRaw = input.value.trim();
     const cmd = cmdRaw.toLowerCase().replace(/\s+/g, ' ');
     if (!cmd) return;
 
-    out.innerText += `\n[admin@MikroTik] > ${cmdRaw}`;
+    out.innerText += `\n${data.prompt} ${cmdRaw}`;
     input.value = '';
 
-    if (currentATP === 'atp2_1') {
-      if (cmd.includes('ip address add') && cmd.includes('192.168.1.2/24') && cmd.includes('ether1')) {
-        data.steps[0] = true; document.getElementById('mt-t1').classList.add('task-done');
-        out.innerText += `\n[OK] IP Address 192.168.1.2/24 ditambahkan ke ether1.`;
-      } else if (cmd.includes('ip route add') && cmd.includes('192.168.1.1')) {
-        data.steps[1] = true; document.getElementById('mt-t2').classList.add('task-done');
-        out.innerText += `\n[OK] Default Gateway 192.168.1.1 ditambahkan.`;
-      } else if (cmd.includes('ip dns set') && cmd.includes('8.8.8.8')) {
-        data.steps[2] = true; document.getElementById('mt-t3').classList.add('task-done');
-        out.innerText += `\n[OK] DNS Server 8.8.8.8 dikonfigurasi.`;
-      } else {
-        out.innerText += `\nbad command or parameter tidak sesuai skenario ATP 2.1.`;
+    let matched = false;
+    data.tasks.forEach((task, idx) => {
+      if (task.cek(cmd)) {
+        matched = true;
+        data.steps[idx] = true;
+        document.getElementById('cli-task-' + idx).classList.add('task-done');
+        out.innerText += `\n${task.out}`;
       }
-    } else if (currentATP === 'atp2_2') {
-      if (cmd.includes('ip address add') && cmd.includes('192.168.10.1/24') && cmd.includes('ether2')) {
-        data.steps[0] = true; document.getElementById('mt-t1').classList.add('task-done');
-        out.innerText += `\n[OK] IP LAN 192.168.10.1/24 ditambahkan ke ether2.`;
-      } else if (cmd.includes('ip firewall nat add') && cmd.includes('srcnat') && cmd.includes('ether1') && cmd.includes('masquerade')) {
-        data.steps[1] = true; document.getElementById('mt-t2').classList.add('task-done');
-        out.innerText += `\n[OK] Rule NAT Masquerade pada ether1 aktif.`;
-      } else if (cmd.includes('ip dns set') && cmd.includes('allow-remote-requests=yes')) {
-        data.steps[2] = true; document.getElementById('mt-t3').classList.add('task-done');
-        out.innerText += `\n[OK] DNS Remote Requests diaktifkan.`;
-      } else {
-        out.innerText += `\nbad command or parameter tidak sesuai skenario ATP 2.2.`;
-      }
+    });
+
+    if (!matched) {
+      out.innerText += `\n[!] Perintah tidak dikenali atau parameter belum sesuai petunjuk skenario.`;
     }
     out.scrollTop = out.scrollHeight;
   }
 
-  function resetMikrotik() {
+  function resetUniversalCli() {
     const data = KURIKULUM[currentATP];
-    data.steps = [false, false, false];
+    data.steps = data.tasks.map(() => false);
     data.berhasil = false;
-    ['mt-t1', 'mt-t2', 'mt-t3'].forEach(id => document.getElementById(id).classList.remove('task-done'));
-    document.getElementById('mt-output').innerText = "MikroTik RouterOS 7.16 - Terminal di-reset.";
-    document.getElementById('log-mikrotik').innerText = "> Terminal di-reset. Silakan ulangi perintah konfigurasi.";
+    data.tasks.forEach((_, idx) => document.getElementById('cli-task-' + idx).classList.remove('task-done'));
+    document.getElementById('cli-output').innerText = `${data.osLabel} di-reset.\n`;
+    document.getElementById('log-cli').style.color = "#a7f3d0";
+    document.getElementById('log-cli').innerText = "> Terminal di-reset. Silakan ulangi langkah konfigurasi.";
     updateRefleksiPanel();
   }
 
-  function ujiMikrotik() {
+  function ujiUniversalCli() {
     const data = KURIKULUM[currentATP];
     data.percobaan++;
-    document.getElementById('uji-mikrotik').innerText = data.percobaan;
-    const log = document.getElementById('log-mikrotik');
+    document.getElementById('uji-cli').innerText = data.percobaan;
+    const log = document.getElementById('log-cli');
 
     if (data.steps.every(Boolean)) {
       data.berhasil = true;
       log.style.color = "#4ade80";
-      log.innerText = `> SUKSES! Seluruh konfigurasi ${data.skenario} valid dalam ${data.percobaan}x uji.`;
+      log.innerText = `> SUKSES! Seluruh konfigurasi pada [${data.skenario}] valid dalam ${data.percobaan}x uji. Silakan isi refleksi di bawah.`;
     } else {
       data.berhasil = false;
       log.style.color = "#f87171";
-      log.innerText = `> GAGAL: Masih ada perintah pada daftar tugas yang belum dijalankan dengan benar.`;
-    }
-    updateRefleksiPanel();
-  }
-
-  /* =========================================================
-     ENGINE C1: DEBIAN 13 IP STATIS (ATP 3.1)
-     ========================================================= */
-  function runDeb1Cmd() {
-    const input = document.getElementById('deb1-input');
-    const out = document.getElementById('deb1-output');
-    const cmdRaw = input.value.trim();
-    const cmd = cmdRaw.toLowerCase().replace(/\s+/g, ' ');
-    if (!cmd) return;
-
-    out.innerText += `\nroot@debian13:~# ${cmdRaw}`;
-    input.value = '';
-
-    if (cmd === 'systemctl restart networking' || cmd === 'service networking restart') {
-      KURIKULUM.atp3_1.restarted = true;
-      out.innerText += `\n[  OK  ] Restarting networking.service - Raise network interfaces...`;
-    } else {
-      out.innerText += `\nbash: jalankan 'systemctl restart networking' untuk menerapkan konfigurasi.`;
-    }
-    out.scrollTop = out.scrollHeight;
-  }
-
-  function resetDeb1() {
-    ['deb-method', 'deb-ip', 'deb-mask', 'deb-gw'].forEach(id => document.getElementById(id).value = '');
-    KURIKULUM.atp3_1.restarted = false;
-    KURIKULUM.atp3_1.berhasil = false;
-    document.getElementById('deb1-output').innerText = "Linux debian13 (Trixie) - Konfigurasi di-reset.";
-    updateRefleksiPanel();
-  }
-
-  function ujiDeb1() {
-    const data = KURIKULUM.atp3_1;
-    data.percobaan++;
-    document.getElementById('uji-atp3_1').innerText = data.percobaan;
-    const log = document.getElementById('log-atp3_1');
-
-    const method = document.getElementById('deb-method').value.trim().toLowerCase();
-    const ip = document.getElementById('deb-ip').value.trim();
-    const mask = document.getElementById('deb-mask').value.trim();
-    const gw = document.getElementById('deb-gw').value.trim();
-
-    const valid = (method === 'static' && ip === '10.10.10.2' && mask === '255.255.255.0' && gw === '10.10.10.1');
-
-    if (valid && data.restarted) {
-      data.berhasil = true;
-      log.style.color = "#4ade80";
-      log.innerText = `> SUKSES! Interface ens33 aktif dengan IP Statis 10.10.10.2/24.`;
-    } else if (!valid) {
-      data.berhasil = false;
-      log.style.color = "#f87171";
-      log.innerText = `> GAGAL: Parameter /etc/network/interfaces belum sesuai (static, 10.10.10.2, 255.255.255.0, 10.10.10.1).`;
-    } else {
-      data.berhasil = false;
-      log.style.color = "#fbbf24";
-      log.innerText = `> PERINGATAN: Jalankan 'systemctl restart networking' pada terminal di atas terlebih dahulu!`;
-    }
-    updateRefleksiPanel();
-  }
-
-  /* =========================================================
-     ENGINE C2: DEBIAN 13 WEB SERVER NGINX (ATP 3.2)
-     ========================================================= */
-  function runDeb2Cmd() {
-    const data = KURIKULUM.atp3_2;
-    const input = document.getElementById('deb2-input');
-    const out = document.getElementById('deb2-output');
-    const cmdRaw = input.value.trim();
-    const cmd = cmdRaw.toLowerCase().replace(/\s+/g, ' ');
-    if (!cmd) return;
-
-    out.innerText += `\nroot@debian13:~# ${cmdRaw}`;
-    input.value = '';
-
-    if (cmd.includes('apt install nginx') || cmd.includes('apt-get install nginx')) {
-      data.steps[0] = true; document.getElementById('d2-step1').classList.add('task-done');
-      out.innerText += `\nSetting up nginx (1.26.2-2) on Debian 13 (trixie)... [OK]`;
-    } else if (cmd.includes('chmod') && cmd.includes('755') && cmd.includes('/var/www/html')) {
-      data.steps[1] = true; document.getElementById('d2-step2').classList.add('task-done');
-      out.innerText += `\nMode direktori /var/www/html diubah menjadi 0755 (rwxr-xr-x).`;
-    } else if (cmd.includes('systemctl enable --now nginx') || cmd.includes('systemctl start nginx')) {
-      data.steps[2] = true; document.getElementById('d2-step3').classList.add('task-done');
-      out.innerText += `\nCreated symlink /etc/systemd/system/multi-user.target.wants/nginx.service. Service active (running).`;
-    } else {
-      out.innerText += `\nbash: perintah belum sesuai dengan skenario tugas ATP 3.2.`;
-    }
-    out.scrollTop = out.scrollHeight;
-  }
-
-  function resetDeb2() {
-    const data = KURIKULUM.atp3_2;
-    data.steps = [false, false, false];
-    data.berhasil = false;
-    ['d2-step1', 'd2-step2', 'd2-step3'].forEach(id => document.getElementById(id).classList.remove('task-done'));
-    document.getElementById('deb2-output').innerText = "root@debian13:~# terminal di-reset.";
-    updateRefleksiPanel();
-  }
-
-  function ujiDeb2() {
-    const data = KURIKULUM.atp3_2;
-    data.percobaan++;
-    document.getElementById('uji-atp3_2').innerText = data.percobaan;
-    const log = document.getElementById('log-atp3_2');
-
-    if (data.steps.every(Boolean)) {
-      data.berhasil = true;
-      log.style.color = "#4ade80";
-      log.innerText = `> SUKSES! HTTP/1.1 200 OK — Welcome to nginx on Debian 13!`;
-    } else {
-      data.berhasil = false;
-      log.style.color = "#f87171";
-      log.innerText = `> GAGAL: Connection refused. Pastikan Nginx terinstal, chmod 755 diterapkan, dan service diaktifkan.`;
+      log.innerText = `> GAGAL: Masih ada langkah pada daftar skenario yang belum diselesaikan dengan benar.`;
     }
     updateRefleksiPanel();
   }
@@ -736,7 +809,7 @@ Jalankan 'systemctl restart networking' setelah mengisi parameter di atas.
       nis: nis,
       nama: nama,
       kelas: kelas,
-      mapel: data.mapel,
+      mapel: `${data.fase} - ${data.mapel}`,
       skenario: data.skenario,
       berhasil: data.berhasil,
       percobaan: data.percobaan,
@@ -752,12 +825,14 @@ Jalankan 'systemctl restart networking' setelah mengisi parameter di atas.
       const hasil = await res.json();
 
       if (hasil.status === 'success') {
-        // Tandai tombol ATP di sidebar sebagai selesai (hijau)
         const navBtn = document.getElementById('nav-' + currentATP);
         navBtn.classList.add('done');
-        navBtn.querySelector('.atp-badge').innerText = '✓ ' + navBtn.querySelector('.atp-badge').innerText.replace('✓ ', '');
+        const badge = navBtn.querySelector('.atp-badge');
+        if (!badge.innerText.startsWith('✓')) {
+          badge.innerText = '✓ ' + badge.innerText;
+        }
 
-        alert(`${hasil.pesan}\nSkenario: ${data.skenario}\nSkor Praktik: ${hasil.skor}`);
+        alert(`${hasil.pesan}\nJenjang: ${data.fase}\nSkenario: ${data.skenario}\nSkor Praktik: ${hasil.skor}`);
         btn.innerText = `✓ Nilai [${data.skenario}] Tersimpan`;
       } else {
         throw new Error(hasil.pesan);
@@ -769,8 +844,8 @@ Jalankan 'systemctl restart networking' setelah mengisi parameter di atas.
     }
   }
 
-  // Inisialisasi tampilan awal ATP 1.1 saat halaman dimuat
-  pilihATP('atp1_1');
+  // Mulai pada ATP 1.1 (Fase F Kelas XI)
+  pilihATP('f11_1');
 </script>
 </body>
 </html>
