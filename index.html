@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LKPD Simulasi Praktik SMK - Standar T568B</title>
+  <title>Portal LKPD Simulasi Praktik TKJ SMK</title>
   <style>
     :root {
       --bg-dark: #0f172a;
@@ -11,180 +11,329 @@
       --border: #334155;
       --accent: #38bdf8;
       --success: #10b981;
-      --danger: #ef4444;
+      --warning: #f59e0b;
     }
-    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg-dark); color: #f8fafc; max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; line-height: 1.5; }
-    .panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
-    h1 { color: var(--accent); margin: 0 0 0.5rem 0; font-size: 1.45rem; }
-    h2 { font-size: 1.1rem; color: #e2e8f0; margin-top: 0; }
-    
-    /* Accordion Tujuan Pembelajaran */
-    details { background: var(--bg-dark); padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid var(--border); margin: 1rem 0; }
-    summary { cursor: pointer; font-weight: 600; color: var(--accent); outline: none; }
-    details ul { margin: 0.6rem 0 0 0; padding-left: 1.3rem; color: #cbd5e1; font-size: 0.92rem; }
-    details li { margin-bottom: 0.3rem; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg-dark); color: #f8fafc; max-width: 940px; margin: 1.5rem auto; padding: 0 1rem; line-height: 1.5; }
+    .panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+    h1 { color: var(--accent); margin: 0 0 0.3rem 0; font-size: 1.45rem; }
+    h2 { font-size: 1.15rem; color: #e2e8f0; margin-top: 0; }
+
+    /* Navigasi Tab Mata Pelajaran */
+    .nav-mapel { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.7rem; margin-bottom: 1.5rem; }
+    .tab-btn { background: #1e293b; color: #cbd5e1; border: 2px solid #334155; padding: 0.9rem 1rem; border-radius: 8px; text-align: left; cursor: pointer; transition: all 0.2s; }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active { background: #0c4a6e; border-color: var(--accent); color: #fff; }
+    .tab-btn small { display: block; font-size: 0.78rem; color: #94a3b8; margin-top: 0.2rem; }
+    .tab-btn.active small { color: #bae6fd; }
 
     /* Form Identitas */
-    .grid-identitas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; margin-top: 1rem; }
+    .grid-identitas { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; margin-top: 1rem; }
     input, select, textarea { width: 100%; padding: 0.65rem; border-radius: 6px; border: 1px solid #475569; background: var(--bg-dark); color: #fff; box-sizing: border-box; font-size: 0.95rem; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
 
-    /* Area Kerja Simulasi 8 Pin */
-    .workspace { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 1rem; }
-    .bank-komponen, .slot-rakit { background: var(--bg-dark); border: 2px dashed #475569; border-radius: 8px; padding: 1rem; min-height: 360px; }
-    .slot-rakit { border-color: var(--accent); counter-reset: pin-counter; }
-    
-    /* Item Kabel & Visual Warna */
-    .item-drag { background: #263349; border: 1px solid #475569; color: #f8fafc; padding: 0.6rem 0.9rem; margin-bottom: 0.5rem; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; user-select: none; display: flex; align-items: center; justify-content: space-between; transition: transform 0.1s, border-color 0.2s; }
-    .item-drag:hover { border-color: var(--accent); transform: translateX(2px); }
-    .kabel-info { display: flex; align-items: center; gap: 0.7rem; }
-    .strip-warna { width: 22px; height: 14px; border-radius: 3px; border: 1px solid #94a3b8; display: inline-block; flex-shrink: 0; }
-    
-    /* Penomoran Otomatis Pin 1-8 saat masuk ke Slot RJ-45 */
-    .slot-rakit .item-drag::before {
-      counter-increment: pin-counter;
-      content: "Pin " counter(pin-counter);
-      background: var(--accent);
-      color: #0c4a6e;
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
-      margin-right: 8px;
-    }
+    /* TP Accordion */
+    details { background: var(--bg-dark); padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid var(--border); margin: 1rem 0; }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    details ul { margin: 0.5rem 0 0 0; padding-left: 1.3rem; color: #cbd5e1; font-size: 0.9rem; }
 
-    /* Tombol & Terminal */
+    /* Workspace Crimping (Lab 1) */
+    .workspace { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+    .bank-komponen, .slot-rakit { background: var(--bg-dark); border: 2px dashed #475569; border-radius: 8px; padding: 1rem; min-height: 340px; }
+    .slot-rakit { border-color: var(--accent); counter-reset: pin-counter; }
+    .item-drag { background: #263349; border: 1px solid #475569; color: #f8fafc; padding: 0.55rem 0.9rem; margin-bottom: 0.45rem; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; justify-content: space-between; }
+    .kabel-info { display: flex; align-items: center; gap: 0.7rem; }
+    .strip-warna { width: 22px; height: 14px; border-radius: 3px; border: 1px solid #94a3b8; display: inline-block; }
+    .slot-rakit .item-drag::before { counter-increment: pin-counter; content: "Pin " counter(pin-counter); background: var(--accent); color: #0c4a6e; font-size: 0.75rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-right: 8px; }
+
+    /* Terminal CLI Simulator (Lab 2 MikroTik & Lab 3 Debian) */
+    .cli-window { background: #020617; border: 1px solid #334155; border-radius: 8px; font-family: 'Courier New', monospace; overflow: hidden; margin-top: 1rem; }
+    .cli-header { background: #0f172a; padding: 0.5rem 1rem; font-size: 0.82rem; color: #94a3b8; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; }
+    .cli-output { padding: 1rem; height: 230px; overflow-y: auto; font-size: 0.9rem; color: #e2e8f0; white-space: pre-wrap; }
+    .cli-input-bar { display: flex; align-items: center; background: #090d16; padding: 0.6rem 1rem; border-top: 1px solid #1e293b; }
+    .cli-prompt { color: #38bdf8; font-weight: bold; margin-right: 0.5rem; white-space: nowrap; }
+    .cli-input { background: transparent; border: none; color: #4ade80; font-family: 'Courier New', monospace; font-size: 0.95rem; padding: 0; width: 100%; }
+    .cli-input:focus { outline: none; }
+    .checklist-tugas { background: #0f172a; padding: 0.9rem 1rem; border-radius: 8px; border-left: 4px solid var(--warning); margin-top: 1rem; font-size: 0.9rem; }
+    .task-done { color: #4ade80; text-decoration: line-through; opacity: 0.8; }
+
+    /* Tombol & Log */
     .btn-group { display: flex; gap: 0.8rem; margin-top: 1.2rem; }
-    button { padding: 0.8rem 1.2rem; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.95rem; transition: opacity 0.2s; }
-    button:hover { opacity: 0.92; }
+    button.action-btn { padding: 0.8rem 1.2rem; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
     .btn-uji { background: var(--success); color: #064e3b; flex: 2; }
     .btn-reset { background: #64748b; color: #fff; flex: 1; }
     .btn-kirim { background: var(--accent); color: #0c4a6e; width: 100%; margin-top: 1rem; font-size: 1rem; }
     .btn-kirim:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
-    
-    .log-box { background: #020617; font-family: monospace; padding: 1rem; border-radius: 6px; margin-top: 1rem; color: #a7f3d0; min-height: 45px; border: 1px solid var(--border); font-size: 0.9rem; }
+    .log-box { background: #020617; font-family: monospace; padding: 0.9rem; border-radius: 6px; margin-top: 1rem; color: #a7f3d0; border: 1px solid var(--border); font-size: 0.88rem; }
     .refleksi-box { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--border); display: none; }
+    .lab-section { display: none; }
+    .lab-section.active { display: block; }
   </style>
 </head>
 <body>
 
-  <!-- PANEL 1: HEADER, TP & IDENTITAS -->
+  <!-- IDENTITAS SISWA (BERLAKU UNTUK SEMUA MAPEL) -->
   <div class="panel">
-    <h1>LKPD Praktik SMK: Pengkabelan UTP Standar EIA/TIA-568B</h1>
-    <p style="color:#cbd5e1; margin:0;">Mata Pelajaran: Konsentrasi Keahlian TKJ &bull; Fase F (Kelas XI)</p>
-
-    <details open>
-      <summary>Tujuan & Alur Pembelajaran (Klik untuk tutup/buka)</summary>
-      <ul>
-        <li><strong>Identifikasi Standar:</strong> Mengidentifikasi urutan 8 kode warna kabel UTP standar <strong>EIA/TIA-568B</strong> dengan tepat.</li>
-        <li><strong>Simulasi Perakitan:</strong> Menyusun urutan pin kabel dari Pin 1 hingga Pin 8 ke dalam konektor RJ-45 virtual.</li>
-        <li><strong>Pengujian & Troubleshooting:</strong> Menguji konektivitas menggunakan <em>LAN Tester</em> virtual dan memperbaiki kesalahan urutan pin secara mandiri.</li>
-      </ul>
-    </details>
-
+    <h1>Portal LKPD Praktik Virtual - Konsentrasi Keahlian TKJ</h1>
+    <p style="color:#94a3b8; margin:0; font-size:0.92rem;">Lengkapi identitas diri terlebih dahulu, lalu pilih Mata Pelajaran & Skenario Praktik di bawah.</p>
     <div class="grid-identitas">
-      <input type="text" id="nis" placeholder="NIS / Nomor Absen (Wajib)" required>
-      <input type="text" id="nama" placeholder="Nama Lengkap Siswa (Wajib)" required>
+      <input type="text" id="nis" placeholder="NIS / Nomor Absen (Wajib)">
+      <input type="text" id="nama" placeholder="Nama Lengkap Siswa (Wajib)">
       <select id="kelas">
         <option value="XI TKJ 1">XI TKJ 1</option>
         <option value="XI TKJ 2">XI TKJ 2</option>
-        <option value="XI TKJ 3">XI TKJ 3</option>
-        <option value="XI RPL 1">XI RPL 1</option>
+        <option value="XII TKJ 1">XII TKJ 1</option>
+        <option value="XII TKJ 2">XII TKJ 2</option>
       </select>
     </div>
   </div>
 
-  <!-- PANEL 2: SIMULASI INTERAKTIF 8 PIN -->
-  <div class="panel">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-      <h2>Area Kerja Simulasi (8 Pin RJ-45)</h2>
-      <span style="background:#0f172a; padding:0.3rem 0.8rem; border-radius:20px; font-size:0.9rem; border:1px solid #334155;">
-        Percobaan Uji: <strong id="counterUji" style="color:var(--accent);">0</strong>x
-      </span>
+  <!-- PILIHAN MATA PELAJARAN -->
+  <div class="nav-mapel">
+    <button type="button" class="tab-btn active" onclick="pilihLab('crimping', this)">
+      <strong>1. Pemasangan Perangkat Jaringan</strong>
+      <small>Simulasi Pengkabelan UTP T568B</small>
+    </button>
+    <button type="button" class="tab-btn" onclick="pilihLab('mikrotik', this)">
+      <strong>2. Konfigurasi Perangkat Jaringan</strong>
+      <small>CLI RouterOS MikroTik (IP, DNS & Gateway)</small>
+    </button>
+    <button type="button" class="tab-btn" onclick="pilihLab('debian', this)">
+      <strong>3. Administrasi Sistem Jaringan</strong>
+      <small>Konfigurasi IP Statis SO Debian 13 (Trixie)</small>
+    </button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LAB 1: PEMASANGAN PERANGKAT JARINGAN (CRIMPING T568B)     -->
+  <!-- ========================================================= -->
+  <div id="lab-crimping" class="panel lab-section active">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>Modul 1: Pengkabelan UTP Standar EIA/TIA-568B</h2>
+      <span>Percobaan: <strong id="uji-crimping" style="color:var(--accent);">0</strong>x</span>
     </div>
-    <p style="font-size:0.9rem; color:#94a3b8; margin-top:0.3rem;">
-      Klik atau geser (<em>drag & drop</em>) 8 kabel di sebelah kiri ke dalam <strong>Slot Pin RJ-45</strong> secara berurutan dari Pin 1 sampai Pin 8.
-    </p>
+
+    <details open>
+      <summary>Tujuan & Alur Pembelajaran (TP / ATP)</summary>
+      <ul>
+        <li><strong>TP 1:</strong> Mengidentifikasi urutan 8 kode warna kabel UTP standar <strong>EIA/TIA-568B</strong> dengan tepat.</li>
+        <li><strong>TP 2:</strong> Mensimulasikan penyusunan pin 1–8 pada konektor RJ-45 secara mandiri.</li>
+        <li><strong>TP 3:</strong> Melakukan pengujian konektivitas virtual dan memperbaiki kesalahan urutan pin (<em>troubleshooting</em>).</li>
+      </ul>
+    </details>
 
     <div class="workspace">
-      <!-- BANK KABEL (ACAK) -->
       <div>
-        <small style="color:#94a3b8; display:block; margin-bottom:0.4rem;">Urat Kabel UTP Tersedia:</small>
+        <small style="color:#94a3b8;">Urat Kabel UTP (Klik/Geser ke kanan):</small>
         <div class="bank-komponen" id="bankKomponen" ondrop="drop(event)" ondragover="allowDrop(event)">
-          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k4" data-kode="Biru">
-            <span class="kabel-info"><span class="strip-warna" style="background:#2563eb;"></span>Biru</span><span>⇄</span>
-          </div>
-          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k1" data-kode="Putih-Oranye">
-            <span class="kabel-info"><span class="strip-warna" style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#f97316 4px,#f97316 8px);"></span>Putih - Oranye</span><span>⇄</span>
-          </div>
-          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k7" data-kode="Putih-Cokelat">
-            <span class="kabel-info"><span class="strip-warna" style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#78350f 4px,#78350f 8px);"></span>Putih - Cokelat</span><span>⇄</span>
-          </div>
-          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k3" data-kode="Putih-Hijau">
-            <span class="kabel-info"><span class="strip-warna" style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#16a34a 4px,#16a34a 8px);"></span>Putih - Hijau</span><span>⇄</span>
-          </div>
-          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k2" data-kode="Oranye">
-            <span class="kabel-info"><span class="strip-warna" style="background:#f97316;"></span>Oranye</span><span>⇄</span>
-          </div>
-          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k8" data-kode="Cokelat">
-            <span class="kabel-info"><span class="strip-warna" style="background:#78350f;"></span>Cokelat</span><span>⇄</span>
-          </div>
-          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k5" data-kode="Putih-Biru">
-            <span class="kabel-info"><span class="strip-warna" style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#2563eb 4px,#2563eb 8px);"></span>Putih - Biru</span><span>⇄</span>
-          </div>
-          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k6" data-kode="Hijau">
-            <span class="kabel-info"><span class="strip-warna" style="background:#16a34a;"></span>Hijau</span><span>⇄</span>
-          </div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k4" data-kode="Biru"><span class="kabel-info"><span class="strip-warna" style="background:#2563eb;"></span>Biru</span><span>⇄</span></div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k1" data-kode="Putih-Oranye"><span class="kabel-info"><span class="strip-warna" style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#f97316 4px,#f97316 8px);"></span>Putih - Oranye</span><span>⇄</span></div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k7" data-kode="Putih-Cokelat"><span class="kabel-info"><span class="strip-warna" style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#78350f 4px,#78350f 8px);"></span>Putih - Cokelat</span><span>⇄</span></div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k3" data-kode="Putih-Hijau"><span class="kabel-info"><span class="strip-warna" style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#16a34a 4px,#16a34a 8px);"></span>Putih - Hijau</span><span>⇄</span></div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k2" data-kode="Oranye"><span class="kabel-info"><span class="strip-warna" style="background:#f97316;"></span>Oranye</span><span>⇄</span></div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k8" data-kode="Cokelat"><span class="kabel-info"><span class="strip-warna" style="background:#78350f;"></span>Cokelat</span><span>⇄</span></div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k5" data-kode="Putih-Biru"><span class="kabel-info"><span class="strip-warna" style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#2563eb 4px,#2563eb 8px);"></span>Putih - Biru</span><span>⇄</span></div>
+          <div class="item-drag" draggable="true" ondragstart="drag(event)" onclick="toggleSlot(this)" id="k6" data-kode="Hijau"><span class="kabel-info"><span class="strip-warna" style="background:#16a34a;"></span>Hijau</span><span>⇄</span></div>
         </div>
       </div>
-
-      <!-- SLOT KONEKTOR RJ-45 -->
       <div>
-        <small style="color:var(--accent); display:block; margin-bottom:0.4rem;">Slot Konektor RJ-45 (Atas = Pin 1, Bawah = Pin 8):</small>
+        <small style="color:var(--accent);">Slot Pin RJ-45 (Atas = Pin 1, Bawah = Pin 8):</small>
         <div class="slot-rakit" id="slotRakit" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
       </div>
     </div>
 
     <div class="btn-group">
-      <button type="button" class="btn-reset" onclick="resetSimulasi()">Reset Susunan</button>
-      <button type="button" class="btn-uji" onclick="ujiSimulasi()">Uji Konektivitas (LAN Tester)</button>
+      <button type="button" class="action-btn btn-reset" onclick="resetCrimping()">Reset Susunan</button>
+      <button type="button" class="action-btn btn-uji" onclick="ujiCrimping()">Uji Konektivitas (LAN Tester)</button>
+    </div>
+    <div class="log-box" id="log-crimping">> Masukkan ke-8 urat kabel ke slot RJ-45 lalu klik Uji Konektivitas.</div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LAB 2: KONFIGURASI PERANGKAT JARINGAN (CLI MIKROTIK)      -->
+  <!-- ========================================================= -->
+  <div id="lab-mikrotik" class="panel lab-section">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>Modul 2: Konfigurasi Dasar RouterOS MikroTik (CLI)</h2>
+      <span>Percobaan Uji: <strong id="uji-mikrotik" style="color:var(--accent);">0</strong>x</span>
     </div>
 
-    <div class="log-box" id="terminalLog">> Sistem LAN Tester siap. Masukkan ke-8 urat kabel ke dalam slot RJ-45...</div>
+    <details open>
+      <summary>Tujuan & Alur Pembelajaran (TP / ATP)</summary>
+      <ul>
+        <li><strong>TP 1:</strong> Menerapkan sintaks CLI RouterOS untuk memberikan alamat IP pada antarmuka jaringan (<code>ether1</code>).</li>
+        <li><strong>TP 2:</strong> Mengonfigurasi <em>Default Gateway</em> dan <em>DNS Server</em> agar router terhubung ke jaringan eksternal.</li>
+        <li><strong>TP 3:</strong> Menguji konektivitas jaringan menggunakan perintah <code>ping</code> pada terminal MikroTik.</li>
+      </ul>
+    </details>
 
-    <!-- PERTANYAAN REFLEKSI & TOMBOL KIRIM (MUNCUL SAAT SUKSES) -->
-    <div class="refleksi-box" id="refleksiBox">
-      <label for="jawabanRefleksi" style="display:block; font-weight:600; margin-bottom:0.4rem; color:var(--accent);">
-        Pertanyaan Analisis Praktik:
-      </label>
-      <p style="font-size:0.9rem; color:#cbd5e1; margin-top:0;">
-        Jika kedua ujung kabel UTP menggunakan susunan T568B (tipe <em>Straight-Through</em>), sebutkan 2 contoh perangkat jaringan yang dapat dihubungkan menggunakan kabel tersebut dan jelaskan alasannya!
-      </p>
-      <textarea id="jawabanRefleksi" rows="3" placeholder="Tuliskan analisis singkat Anda di sini sebelum mengirim nilai..."></textarea>
-      <button type="button" class="btn-kirim" id="btnKirim" onclick="kirimKeSpreadsheet()">Simpan Hasil Praktik & Refleksi ke Database Guru</button>
+    <div class="checklist-tugas">
+      <strong>Skenario Kerja (Selesaikan 3 perintah berikut di Terminal RouterOS):</strong>
+      <ol style="margin:0.4rem 0 0 0; padding-left:1.3rem;">
+        <li id="mt-step1">Tambahkan IP Address <code>192.168.1.2/24</code> pada interface <code>ether1</code>.<br><small style="color:#94a3b8;">Contoh sintaks: <code>ip address add address=192.168.1.2/24 interface=ether1</code></small></li>
+        <li id="mt-step2">Tambahkan Default Gateway <code>192.168.1.1</code>.<br><small style="color:#94a3b8;">Contoh sintaks: <code>ip route add gateway=192.168.1.1</code></small></li>
+        <li id="mt-step3">Atur DNS Server ke <code>8.8.8.8</code>.<br><small style="color:#94a3b8;">Contoh sintaks: <code>ip dns set servers=8.8.8.8</code></small></li>
+      </ol>
     </div>
+
+    <div class="cli-window">
+      <div class="cli-header"><span>MikroTik RouterOS v7 Terminal (Ketik perintah lalu tekan Enter)</span><span>admin@MikroTik</span></div>
+      <div class="cli-output" id="mt-output">MikroTik RouterOS 7.16 (c) 1999-2026
+Ketik 'help' untuk bantuan atau masukkan perintah konfigurasi IP, Route, dan DNS.
+</div>
+      <div class="cli-input-bar">
+        <span class="cli-prompt">[admin@MikroTik] &gt;</span>
+        <input type="text" class="cli-input" id="mt-input" placeholder="Ketik perintah CLI MikroTik di sini..." onkeydown="if(event.key==='Enter') runMikrotikCmd()">
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button type="button" class="action-btn btn-reset" onclick="resetMikrotik()">Reset Terminal</button>
+      <button type="button" class="action-btn btn-uji" onclick="ujiMikrotik()">Verifikasi & Ping 8.8.8.8</button>
+    </div>
+    <div class="log-box" id="log-mikrotik">> Selesaikan ke-3 konfigurasi di terminal, lalu klik Verifikasi & Ping.</div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LAB 3: ADMINISTRASI SISTEM JARINGAN (DEBIAN 13 TRIXIE)    -->
+  <!-- ========================================================= -->
+  <div id="lab-debian" class="panel lab-section">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>Modul 3: Konfigurasi IP Statis Server Debian 13 (Trixie)</h2>
+      <span>Percobaan Uji: <strong id="uji-debian" style="color:var(--accent);">0</strong>x</span>
+    </div>
+
+    <details open>
+      <summary>Tujuan & Alur Pembelajaran (TP / ATP)</summary>
+      <ul>
+        <li><strong>TP 1:</strong> Memahami struktur konfigurasi antarmuka jaringan pada sistem operasi Linux <strong>Debian 13 (Trixie)</strong>.</li>
+        <li><strong>TP 2:</strong> Mengonfigurasi alamat IP statis pada interface <code>ens33</code> beserta <em>netmask</em> dan <em>gateway</em> secara tepat.</li>
+        <li><strong>TP 3:</strong> Menerapkan perubahan konfigurasi dengan me-restart layanan <code>networking</code> melalui terminal root.</li>
+      </ul>
+    </details>
+
+    <div class="checklist-tugas">
+      <strong>Skenario Kerja Server Debian 13 (Lengkapi editor konfigurasi & restart service):</strong>
+      <p style="margin:0.3rem 0;">Isi parameter <code>/etc/network/interfaces</code> di bawah agar server menggunakan IP Statis <code>10.10.10.2</code>, Netmask <code>255.255.255.0</code>, dan Gateway <code>10.10.10.1</code> pada interface <code>ens33</code>:</p>
+    </div>
+
+    <!-- Editor Konfigurasi /etc/network/interfaces -->
+    <div style="background:#020617; border:1px solid #334155; border-radius:8px; padding:1rem; font-family:monospace; font-size:0.9rem; margin-top:1rem;">
+      <div style="color:#64748b; margin-bottom:0.5rem;"># File: /etc/network/interfaces (Debian 13 GNU/Linux)</div>
+      <div>auto lo</div>
+      <div style="margin-bottom:0.8rem;">iface lo inet loopback</div>
+      <div>auto ens33</div>
+      <div style="margin-bottom:0.4rem;">
+        iface ens33 inet <input type="text" id="deb-method" placeholder="dhcp / static?" style="width:110px; padding:2px 6px; font-family:monospace; display:inline;">
+      </div>
+      <div style="padding-left:1.5rem; margin-bottom:0.4rem;">
+        address <input type="text" id="deb-ip" placeholder="10.10.10.x" style="width:150px; padding:2px 6px; font-family:monospace; display:inline;">
+      </div>
+      <div style="padding-left:1.5rem; margin-bottom:0.4rem;">
+        netmask <input type="text" id="deb-mask" placeholder="255.255.255.x" style="width:150px; padding:2px 6px; font-family:monospace; display:inline;">
+      </div>
+      <div style="padding-left:1.5rem;">
+        gateway <input type="text" id="deb-gw" placeholder="10.10.10.x" style="width:150px; padding:2px 6px; font-family:monospace; display:inline;">
+      </div>
+    </div>
+
+    <!-- Terminal Eksekusi Restart Service -->
+    <div class="cli-window">
+      <div class="cli-header"><span>Debian 13 (trixie) Root Shell — Jalankan perintah restart networking</span><span>root@debian13:~#</span></div>
+      <div class="cli-output" id="deb-output">Linux debian13 6.12.0-amd64 #1 SMP Debian 13 (Trixie)
+Setelah mengisi parameter di atas, jalankan perintah restart layanan jaringan di bawah:
+(Petunjuk: systemctl restart networking)
+</div>
+      <div class="cli-input-bar">
+        <span class="cli-prompt">root@debian13:~#</span>
+        <input type="text" class="cli-input" id="deb-input" placeholder="Ketik perintah restart service Debian 13..." onkeydown="if(event.key==='Enter') runDebianCmd()">
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button type="button" class="action-btn btn-reset" onclick="resetDebian()">Reset Konfigurasi</button>
+      <button type="button" class="action-btn btn-uji" onclick="ujiDebian()">Cek Status Interface (ip a)</button>
+    </div>
+    <div class="log-box" id="log-debian">> Isi parameter /etc/network/interfaces, restart service di terminal, lalu klik Cek Status.</div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PANEL REFLEKSI & KIRIM DATABASE (OTOMATIS SESUAI MAPEL)   -->
+  <!-- ========================================================= -->
+  <div class="panel refleksi-box" id="refleksiBox">
+    <label for="jawabanRefleksi" style="display:block; font-weight:700; margin-bottom:0.4rem; color:var(--accent);">
+      Pertanyaan Analisis Praktik (<span id="labelMapelRefleksi"></span>):
+    </label>
+    <p id="teksSoalRefleksi" style="font-size:0.92rem; color:#cbd5e1; margin-top:0;"></p>
+    <textarea id="jawabanRefleksi" rows="3" placeholder="Tuliskan analisis singkat Anda di sini sebelum mengirim nilai..."></textarea>
+    <button type="button" class="action-btn btn-kirim" id="btnKirim" onclick="kirimKeSpreadsheet()">Simpan Hasil Praktik & Refleksi ke Database Guru</button>
   </div>
 
   <script>
-    // URL Google Apps Script Anda
     const API_URL = "https://script.google.com/macros/s/AKfycbx-EzsfjyRSY3OCRwl_EiZdDJuV-eYPWCKHSLg_9wFqdt-b5P1GBvH8kn7XxYNabMMYSQ/exec";
 
-    // Kunci Urutan Standar T568B (Pin 1 - Pin 8)
-    const KUNCI_URUTAN = [
-      "Putih-Oranye",
-      "Oranye",
-      "Putih-Hijau",
-      "Biru",
-      "Putih-Biru",
-      "Hijau",
-      "Putih-Cokelat",
-      "Cokelat"
-    ];
+    // State Global untuk setiap Mata Pelajaran
+    let activeLab = 'crimping';
+    const labState = {
+      crimping: {
+        mapel: "Pemasangan Perangkat Jaringan",
+        skenario: "Crimping Kabel 8-Pin T568B",
+        percobaan: 0,
+        berhasil: false,
+        soalRefleksi: "Jika kedua ujung kabel UTP menggunakan susunan T568B (Straight-Through), sebutkan 2 contoh perangkat jaringan yang dapat dihubungkan dan jelaskan alasannya!"
+      },
+      mikrotik: {
+        mapel: "Konfigurasi Perangkat Jaringan",
+        skenario: "CLI Dasar RouterOS MikroTik",
+        percobaan: 0,
+        berhasil: false,
+        step1: false, step2: false, step3: false,
+        soalRefleksi: "Mengapa pada konfigurasi dasar router MikroTik kita wajib mengisi IP Route (Gateway) dan DNS Server meskipun IP Address pada ether1 sudah terpasang?"
+      },
+      debian: {
+        mapel: "Administrasi Sistem Jaringan",
+        skenario: "Konfigurasi IP Statis Debian 13 (Trixie)",
+        percobaan: 0,
+        berhasil: false,
+        restarted: false,
+        soalRefleksi: "Apa perbedaan fungsi antara parameter 'inet dhcp' dan 'inet static' pada file /etc/network/interfaces server Debian 13, dan mengapa server jaringan wajib menggunakan IP Statis?"
+      }
+    };
 
-    let jumlahPercobaan = 0;
-    let statusBerhasil = false;
+    // Navigasi Ganti Mata Pelajaran
+    function pilihLab(namaLab, btnEl) {
+      activeLab = namaLab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
 
-    // Fungsi Drag & Drop Desktop
+      document.querySelectorAll('.lab-section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById('lab-' + namaLab).classList.add('active');
+
+      // Sesuaikan box refleksi berdasarkan status lab yang dipilih
+      updateRefleksiPanel();
+    }
+
+    function updateRefleksiPanel() {
+      const state = labState[activeLab];
+      const box = document.getElementById('refleksiBox');
+      const btn = document.getElementById('btnKirim');
+      
+      if (state.berhasil) {
+        box.style.display = 'block';
+        document.getElementById('labelMapelRefleksi').innerText = state.mapel;
+        document.getElementById('teksSoalRefleksi').innerText = state.soalRefleksi;
+        document.getElementById('jawabanRefleksi').value = '';
+        btn.disabled = false;
+        btn.innerText = "Simpan Hasil Praktik & Refleksi ke Database Guru";
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    /* =========================================================
+       LOGIKA LAB 1: CRIMPING T568B
+       ========================================================= */
+    const KUNCI_T568B = ["Putih-Oranye", "Oranye", "Putih-Hijau", "Biru", "Putih-Biru", "Hijau", "Putih-Cokelat", "Cokelat"];
+
     function allowDrop(ev) { ev.preventDefault(); }
     function drag(ev) {
       const item = ev.target.closest('.item-drag');
@@ -196,79 +345,194 @@
       const target = ev.target.closest('.bank-komponen, .slot-rakit');
       if (target && data) target.appendChild(document.getElementById(data));
     }
-
-    // Fungsi Klik Langsung (Ramah Layar Sentuh / HP)
     function toggleSlot(el) {
       const bank = document.getElementById('bankKomponen');
       const slot = document.getElementById('slotRakit');
-      if (el.parentElement.id === 'bankKomponen') {
-        slot.appendChild(el);
-      } else {
-        bank.appendChild(el);
-      }
+      (el.parentElement.id === 'bankKomponen' ? slot : bank).appendChild(el);
     }
-
-    function resetSimulasi() {
+    function resetCrimping() {
       const bank = document.getElementById('bankKomponen');
-      const items = document.querySelectorAll('.item-drag');
-      items.forEach(item => bank.appendChild(item));
-      
-      const log = document.getElementById('terminalLog');
-      log.style.color = "#a7f3d0";
-      log.innerText = "> Susunan di-reset. Silakan susun ulang ke-8 kabel pada slot RJ-45.";
-      
-      document.getElementById('refleksiBox').style.display = "none";
-      statusBerhasil = false;
+      document.querySelectorAll('.item-drag').forEach(el => bank.appendChild(el));
+      labState.crimping.berhasil = false;
+      document.getElementById('log-crimping').innerText = "> Susunan di-reset. Silakan susun ulang ke-8 urat kabel.";
+      updateRefleksiPanel();
     }
-
-    function ujiSimulasi() {
+    function ujiCrimping() {
       const slotItems = document.querySelectorAll('#slotRakit .item-drag');
-      const log = document.getElementById('terminalLog');
-
-      if (slotItems.length < KUNCI_URUTAN.length) {
+      const log = document.getElementById('log-crimping');
+      if (slotItems.length < 8) {
         log.style.color = "#fbbf24";
-        log.innerText = `> PERINGATAN: Baru terpasang ${slotItems.length} dari 8 kabel. Lengkapi seluruh pin sebelum menguji!`;
+        log.innerText = `> PERINGATAN: Baru terpasang ${slotItems.length} dari 8 kabel.`;
         return;
       }
+      labState.crimping.percobaan++;
+      document.getElementById('uji-crimping').innerText = labState.crimping.percobaan;
 
-      jumlahPercobaan++;
-      document.getElementById('counterUji').innerText = jumlahPercobaan;
-
-      const susunanSiswa = Array.from(slotItems).map(el => el.getAttribute('data-kode'));
-      
-      // Cek pin mana saja yang salah untuk umpan balik diagnostik
-      let pinSalah = [];
-      for (let i = 0; i < KUNCI_URUTAN.length; i++) {
-        if (susunanSiswa[i] !== KUNCI_URUTAN[i]) {
-          pinSalah.push(`Pin ${i + 1}`);
-        }
+      const susunan = Array.from(slotItems).map(el => el.getAttribute('data-kode'));
+      let salah = [];
+      for (let i = 0; i < 8; i++) {
+        if (susunan[i] !== KUNCI_T568B[i]) salah.push(`Pin ${i + 1}`);
       }
 
-      if (pinSalah.length === 0) {
-        statusBerhasil = true;
+      if (salah.length === 0) {
+        labState.crimping.berhasil = true;
         log.style.color = "#4ade80";
-        log.innerText = `> SUKSES! Indikator LED Pin 1 s.d. 8 menyala berurutan. Perakitan valid dalam ${jumlahPercobaan}x percobaan. Silakan isi pertanyaan analisis di bawah.`;
-        document.getElementById('refleksiBox').style.display = "block";
+        log.innerText = `> SUKSES! LED Pin 1-8 menyala berurutan (${labState.crimping.percobaan}x percobaan). Isi refleksi di bawah!`;
       } else {
-        statusBerhasil = false;
+        labState.crimping.berhasil = false;
         log.style.color = "#f87171";
-        log.innerText = `> GAGAL (Mismatch): Terdeteksi kesalahan urutan pada [${pinSalah.join(', ')}]. Klik kabel yang salah untuk mengembalikan dan perbaiki susunan!`;
-        document.getElementById('refleksiBox').style.display = "none";
+        log.innerText = `> GAGAL: Kesalahan urutan pada [${salah.join(', ')}]. Perbaiki susunan!`;
       }
+      updateRefleksiPanel();
     }
 
+    /* =========================================================
+       LOGIKA LAB 2: TERMINAL MIKROTIK CLI
+       ========================================================= */
+    function runMikrotikCmd() {
+      const input = document.getElementById('mt-input');
+      const out = document.getElementById('mt-output');
+      const cmdRaw = input.value.trim();
+      const cmd = cmdRaw.toLowerCase().replace(/\s+/g, ' ');
+      if (!cmd) return;
+
+      out.innerText += `\n[admin@MikroTik] > ${cmdRaw}`;
+      input.value = '';
+
+      if (cmd === 'help') {
+        out.innerText += `\nPerintah tersedia: ip address add ..., ip route add ..., ip dns set ..., ip address print`;
+      } else if (cmd.includes('ip address add') && cmd.includes('192.168.1.2/24') && cmd.includes('ether1')) {
+        labState.mikrotik.step1 = true;
+        document.getElementById('mt-step1').classList.add('task-done');
+        out.innerText += `\n[OK] IP Address 192.168.1.2/24 berhasil ditambahkan ke ether1.`;
+      } else if (cmd.includes('ip route add') && cmd.includes('192.168.1.1')) {
+        labState.mikrotik.step2 = true;
+        document.getElementById('mt-step2').classList.add('task-done');
+        out.innerText += `\n[OK] Default Gateway 192.168.1.1 berhasil ditambahkan.`;
+      } else if (cmd.includes('ip dns set') && cmd.includes('8.8.8.8')) {
+        labState.mikrotik.step3 = true;
+        document.getElementById('mt-step3').classList.add('task-done');
+        out.innerText += `\n[OK] DNS Server 8.8.8.8 berhasil dikonfigurasi.`;
+      } else if (cmd === 'ip address print') {
+        out.innerText += labState.mikrotik.step1 
+          ? `\nFlags: X - disabled, I - invalid\n #   ADDRESS            NETWORK         INTERFACE\n 0   192.168.1.2/24     192.168.1.0     ether1`
+          : `\nFlags: X - disabled, I - invalid\n (Belum ada IP Address terkonfigurasi)`;
+      } else {
+        out.innerText += `\nbad command name or invalid parameter (Periksa kembali sintaks & nilai IP pada skenario kerja).`;
+      }
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function resetMikrotik() {
+      labState.mikrotik.step1 = false; labState.mikrotik.step2 = false; labState.mikrotik.step3 = false;
+      labState.mikrotik.berhasil = false;
+      ['mt-step1', 'mt-step2', 'mt-step3'].forEach(id => document.getElementById(id).classList.remove('task-done'));
+      document.getElementById('mt-output').innerText = "MikroTik RouterOS 7.16 - Terminal di-reset.";
+      document.getElementById('log-mikrotik').innerText = "> Terminal di-reset. Silakan ulangi konfigurasi.";
+      updateRefleksiPanel();
+    }
+
+    function ujiMikrotik() {
+      labState.mikrotik.percobaan++;
+      document.getElementById('uji-mikrotik').innerText = labState.mikrotik.percobaan;
+      const log = document.getElementById('log-mikrotik');
+      const s = labState.mikrotik;
+
+      if (s.step1 && s.step2 && s.step3) {
+        s.berhasil = true;
+        log.style.color = "#4ade80";
+        log.innerText = `> SUKSES! Ping ke 8.8.8.8 Reply (time=12ms TTL=118). Konfigurasi valid dalam ${s.percobaan}x uji.`;
+      } else {
+        s.berhasil = false;
+        log.style.color = "#f87171";
+        let kurang = [];
+        if (!s.step1) kurang.push("IP Address ether1");
+        if (!s.step2) kurang.push("Default Gateway");
+        if (!s.step3) kurang.push("DNS Server");
+        log.innerText = `> GAGAL (Request Timed Out): Konfigurasi [${kurang.join(', ')}] belum sesuai.`;
+      }
+      updateRefleksiPanel();
+    }
+
+    /* =========================================================
+       LOGIKA LAB 3: DEBIAN 13 (TRIXIE) NETWORKING
+       ========================================================= */
+    function runDebianCmd() {
+      const input = document.getElementById('deb-input');
+      const out = document.getElementById('deb-output');
+      const cmdRaw = input.value.trim();
+      const cmd = cmdRaw.toLowerCase().replace(/\s+/g, ' ');
+      if (!cmd) return;
+
+      out.innerText += `\nroot@debian13:~# ${cmdRaw}`;
+      input.value = '';
+
+      if (cmd === 'systemctl restart networking' || cmd === '/etc/init.d/networking restart' || cmd === 'service networking restart') {
+        labState.debian.restarted = true;
+        out.innerText += `\n[  OK  ] Restarting networking.service - Raise network interfaces...`;
+      } else if (cmd === 'ip a' || cmd === 'ip addr') {
+        const ip = document.getElementById('deb-ip').value.trim();
+        out.innerText += labState.debian.restarted && ip
+          ? `\n2: ens33: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500\n    inet ${ip}/24 brd 10.10.10.255 scope global ens33`
+          : `\n2: ens33: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500\n    (Layanan belum di-restart atau IP belum diisi)`;
+      } else {
+        out.innerText += `\nbash: ${cmdRaw.split(' ')[0]}: perintah tidak dikenali pada simulasi ini. Gunakan 'systemctl restart networking'.`;
+      }
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function resetDebian() {
+      ['deb-method', 'deb-ip', 'deb-mask', 'deb-gw'].forEach(id => document.getElementById(id).value = '');
+      labState.debian.restarted = false;
+      labState.debian.berhasil = false;
+      document.getElementById('deb-output').innerText = "Linux debian13 (Trixie) - Konfigurasi di-reset.";
+      document.getElementById('log-debian').innerText = "> Konfigurasi di-reset. Silakan isi kembali parameter jaringan.";
+      updateRefleksiPanel();
+    }
+
+    function ujiDebian() {
+      labState.debian.percobaan++;
+      document.getElementById('uji-debian').innerText = labState.debian.percobaan;
+      const log = document.getElementById('log-debian');
+
+      const method = document.getElementById('deb-method').value.trim().toLowerCase();
+      const ip = document.getElementById('deb-ip').value.trim();
+      const mask = document.getElementById('deb-mask').value.trim();
+      const gw = document.getElementById('deb-gw').value.trim();
+
+      const validConfig = (method === 'static' && ip === '10.10.10.2' && mask === '255.255.255.0' && gw === '10.10.10.1');
+
+      if (validConfig && labState.debian.restarted) {
+        labState.debian.berhasil = true;
+        log.style.color = "#4ade80";
+        log.innerText = `> SUKSES! Interface ens33 aktif dengan IP 10.10.10.2/24 dan terhubung ke gateway 10.10.10.1.`;
+      } else if (!validConfig) {
+        labState.debian.berhasil = false;
+        log.style.color = "#f87171";
+        log.innerText = `> GAGAL: Parameter pada /etc/network/interfaces belum sesuai skenario (static, 10.10.10.2, 255.255.255.0, 10.10.10.1).`;
+      } else {
+        labState.debian.berhasil = false;
+        log.style.color = "#fbbf24";
+        log.innerText = `> PERINGATAN: File sudah benar, tetapi layanan jaringan belum di-restart! Jalankan 'systemctl restart networking' di terminal.`;
+      }
+      updateRefleksiPanel();
+    }
+
+    /* =========================================================
+       KIRIM DATA KE GOOGLE SPREADSHEET
+       ========================================================= */
     async function kirimKeSpreadsheet() {
       const nis = document.getElementById('nis').value.trim();
       const nama = document.getElementById('nama').value.trim();
       const kelas = document.getElementById('kelas').value;
       const refleksi = document.getElementById('jawabanRefleksi').value.trim();
+      const state = labState[activeLab];
 
       if (!nis || !nama) {
-        alert("Harap lengkapi NIS dan Nama Lengkap Anda di bagian atas!");
+        alert("Harap isi NIS dan Nama Lengkap Anda di panel paling atas!");
         document.getElementById('nis').focus();
         return;
       }
-
       if (!refleksi) {
         alert("Harap isi jawaban Pertanyaan Analisis Praktik terlebih dahulu!");
         document.getElementById('jawabanRefleksi').focus();
@@ -277,15 +541,16 @@
 
       const btn = document.getElementById('btnKirim');
       btn.disabled = true;
-      btn.innerText = "Mengirim data ke Google Spreadsheet...";
+      btn.innerText = "Menyimpan ke database Google Spreadsheet...";
 
       const payload = {
         nis: nis,
         nama: nama,
         kelas: kelas,
-        skenario: "Crimping 8-Pin T568B",
-        berhasil: statusBerhasil,
-        percobaan: jumlahPercobaan,
+        mapel: state.mapel,
+        skenario: state.skenario,
+        berhasil: state.berhasil,
+        percobaan: state.percobaan,
         refleksi: refleksi
       };
 
@@ -298,10 +563,10 @@
         const hasil = await res.json();
 
         if (hasil.status === 'success') {
-          alert(`${hasil.pesan}\nSkor Praktik Anda: ${hasil.skor}`);
-          btn.innerText = "✓ Nilai & Refleksi Berhasil Tersimpan";
+          alert(`${hasil.pesan}\nMata Pelajaran: ${state.mapel}\nSkor Praktik: ${hasil.skor}`);
+          btn.innerText = `✓ Nilai [${state.mapel}] Berhasil Tersimpan`;
         } else {
-          throw new Error(hasil.pesan || "Terjadi kesalahan pada server.");
+          throw new Error(hasil.pesan);
         }
       } catch (e) {
         alert("Gagal mengirim data: " + e.message);
