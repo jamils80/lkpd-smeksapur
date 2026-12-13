@@ -9,7 +9,7 @@
     :root {
       --bg-dark: #0f172a;
       --sidebar-bg: rgba(11, 17, 32, 0.94);
-      --panel-bg: rgba(15, 23, 42, 0.80);
+      --panel-bg: rgba(15, 23, 42, 0.82);
       --border: rgba(148, 163, 184, 0.28);
       --accent: #38bdf8;
       --ai-purple: #a855f7;
@@ -35,7 +35,7 @@
       min-height: 100vh;
     }
 
-    /* Overlay Warna Dinamis Sesuai Waktu (Pagi, Siang, Sore, Malam) */
+    /* Overlay Warna Dinamis Sesuai Waktu */
     .time-atmosphere-overlay {
       position: fixed;
       inset: 0;
@@ -50,8 +50,7 @@
         linear-gradient(180deg, rgba(14, 116, 144, 0.35) 0%, rgba(15, 23, 42, 0.68) 100%);
     }
     body.waktu-siang .time-atmosphere-overlay {
-      background:
-        linear-gradient(180deg, rgba(30, 58, 138, 0.32) 0%, rgba(15, 23, 42, 0.66) 100%);
+      background: linear-gradient(180deg, rgba(30, 58, 138, 0.32) 0%, rgba(15, 23, 42, 0.66) 100%);
     }
     body.waktu-sore .time-atmosphere-overlay {
       background:
@@ -64,7 +63,6 @@
         linear-gradient(180deg, rgba(2, 6, 23, 0.65) 0%, rgba(9, 13, 22, 0.82) 100%);
     }
 
-    /* Lapisan Kabut Lembut (Aktif di Suasana Pagi / Berkabut) */
     .fog-layer {
       position: fixed;
       inset: 0;
@@ -83,7 +81,6 @@
       100% { transform: translateX(3%) scale(1.06); }
     }
 
-    /* Canvas Efek Partikel Dinamis (Embun, Hujan, Salju, Kristal Salju, Kunang-kunang) */
     #weatherCanvas {
       position: fixed;
       inset: 0;
@@ -97,7 +94,7 @@
 
     /* Top Bar */
     .topbar {
-      background: rgba(17, 24, 39, 0.86);
+      background: rgba(17, 24, 39, 0.88);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -117,19 +114,9 @@
     .toggle-sidebar-btn:hover { background: var(--accent); color: #0c4a6e; }
     .ai-builder-btn { background: linear-gradient(135deg, #7e22ce, #4f46e5); color: #fff; border: 1px solid #c084fc; padding: 0.48rem 0.85rem; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.84rem; display: flex; align-items: center; gap: 0.4rem; }
     .ai-builder-btn:hover { opacity: 0.9; }
-    .weather-pill {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid #475569;
-      color: #e2e8f0;
-      border-radius: 6px;
-      padding: 0.38rem 0.6rem;
-      font-size: 0.78rem;
-      width: auto;
-      cursor: pointer;
-    }
+    .weather-pill { background: rgba(15, 23, 42, 0.85); border: 1px solid #475569; color: #e2e8f0; border-radius: 6px; padding: 0.38rem 0.6rem; font-size: 0.78rem; width: auto; cursor: pointer; }
     .active-breadcrumb { font-size: 0.83rem; color: #cbd5e1; }
 
-    /* Sensor Hover Sidebar */
     .hover-sensor { position: fixed; top: 0; left: 0; width: 14px; height: 100vh; z-index: 998; }
 
     /* Sidebar Auto-Hide */
@@ -148,7 +135,6 @@
     .sidebar-header h1 { font-size: 1.05rem; color: var(--accent); margin: 0; }
     .close-btn { background: transparent; border: 1px solid #475569; color: #cbd5e1; border-radius: 5px; padding: 0.25rem 0.6rem; cursor: pointer; font-weight: bold; }
 
-    /* Accordion Bertingkat */
     details.mapel-acc { background: rgba(17, 24, 39, 0.85); border: 1px solid #1e293b; border-radius: 8px; margin-bottom: 0.75rem; overflow: hidden; }
     details.mapel-acc > summary { padding: 0.7rem 0.85rem; font-weight: 700; font-size: 0.88rem; color: #f8fafc; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; background: #162032; }
     details.mapel-acc > summary::after { content: "▼"; font-size: 0.7rem; color: var(--accent); transition: transform 0.2s; }
@@ -170,7 +156,7 @@
     /* Modal Portal Guru */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 1rem; }
     .modal-backdrop.show { display: flex; }
-    .modal-card { background: #1e293b; border: 1px solid #a855f7; border-radius: 12px; max-width: 640px; width: 100%; padding: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.65); max-height: 92vh; overflow-y: auto; }
+    .modal-card { background: #1e293b; border: 1px solid #a855f7; border-radius: 12px; max-width: 660px; width: 100%; padding: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.65); max-height: 92vh; overflow-y: auto; }
     .modal-card h2 { color: #e9d5ff; margin-top: 0; display: flex; justify-content: space-between; align-items: center; font-size: 1.15rem; }
 
     .auth-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; }
@@ -231,15 +217,75 @@
     .item-drag { background: #263349; border: 1px solid #475569; color: #f8fafc; padding: 0.55rem 0.8rem; margin-bottom: 0.45rem; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.86rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
     .slot-rakit .item-drag::before { counter-increment: pin-counter; content: attr(data-prefix) " " counter(pin-counter); background: var(--accent); color: #0c4a6e; font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
 
-    /* Form Lab */
-    .lab-form-grid { display: grid; gap: 1rem; margin-top: 1rem; background: rgba(15, 23, 42, 0.85); padding: 1.1rem; border-radius: 8px; border: 1px solid var(--border); }
-    .lab-field label { display: block; font-size: 0.88rem; font-weight: 600; color: #e2e8f0; margin-bottom: 0.35rem; }
+    /* Simulator Saklar 8-Bit Interaktif (Alat Bantu Pembuktian Konversi Bilangan) */
+    .bit-lab-box {
+      background: rgba(2, 6, 23, 0.88);
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+    .bit-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 0.4rem;
+      margin: 0.7rem 0;
+    }
+    .bit-cell {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      text-align: center;
+      padding: 0.4rem 0.2rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .bit-cell.on {
+      background: #0c4a6e;
+      border-color: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+    .bit-weight { font-size: 0.7rem; color: #94a3b8; display: block; }
+    .bit-val { font-size: 1.05rem; font-weight: 800; color: #f8fafc; font-family: monospace; }
+    .bit-cell.on .bit-val { color: #38bdf8; }
+    .bit-readout {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: #0f172a;
+      padding: 0.55rem;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      border: 1px solid #1e293b;
+    }
+
+    /* Form Lab Berbasis Pembuktian Proses */
+    .lab-form-grid { display: grid; gap: 1.1rem; margin-top: 1rem; }
+    .lab-step-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #334155;
+      border-left: 3px solid #38bdf8;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .lab-step-card.step-valid { border-left-color: #10b981; }
+    .lab-step-card.step-invalid { border-left-color: #ef4444; }
+    .lab-field label { display: block; font-size: 0.9rem; font-weight: 700; color: #f1f5f9; margin-bottom: 0.4rem; }
+    .proses-box {
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed #334155;
+    }
+    .proses-box label { font-size: 0.8rem; font-weight: 600; color: #fbbf24; margin-bottom: 0.3rem; }
+    .proses-box textarea { font-size: 0.85rem; background: rgba(2, 6, 23, 0.85); }
 
     .checklist-tugas { background: rgba(15, 23, 42, 0.88); padding: 0.9rem 1rem; border-radius: 8px; border-left: 4px solid var(--warning); margin-top: 1rem; font-size: 0.88rem; }
     .task-done { color: #4ade80; text-decoration: line-through; opacity: 0.8; }
     .anti-copy-badge { display: inline-block; font-size: 0.72rem; background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); padding: 2px 8px; border-radius: 4px; margin-bottom: 0.5rem; }
 
-    /* Daftar Soal Evaluasi (5 Soal) */
+    /* Daftar Soal Evaluasi Dinamis */
     .eval-item-card { background: rgba(15, 23, 42, 0.88); border: 1px solid #334155; border-left: 3px solid var(--accent); border-radius: 8px; padding: 1rem; margin-bottom: 0.9rem; }
     .eval-item-card label { display: block; font-size: 0.9rem; font-weight: 600; color: #e2e8f0; margin-bottom: 0.5rem; }
     .eval-badge-num { background: #0c4a6e; color: #38bdf8; font-size: 0.75rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; margin-right: 0.4rem; }
@@ -252,7 +298,7 @@
     .btn-kirim { background: var(--accent); color: #0c4a6e; width: 100%; margin-top: 0.6rem; font-size: 0.98rem; }
     .btn-ai-submit { background: linear-gradient(135deg, #9333ea, #4f46e5); color: #fff; width: 100%; margin-top: 0.5rem; }
     .btn-ai-submit:disabled { opacity: 0.6; cursor: wait; }
-    .log-box { background: rgba(2, 6, 23, 0.9); font-family: monospace; padding: 0.9rem; border-radius: 6px; margin-top: 1rem; color: #a7f3d0; border: 1px solid var(--border); font-size: 0.86rem; }
+    .log-box { background: rgba(2, 6, 23, 0.9); font-family: monospace; padding: 0.9rem; border-radius: 6px; margin-top: 1rem; color: #a7f3d0; border: 1px solid var(--border); font-size: 0.86rem; white-space: pre-wrap; }
     .refleksi-box { margin-top: 1.2rem; border-top: 2px solid var(--accent); display: none; }
     .lab-section { display: none; }
     .lab-section.active { display: block; }
@@ -300,7 +346,7 @@
     <div id="dynamicSidebarContainer"></div>
   </aside>
 
-  <!-- MODAL PORTAL GURU (Copy-Paste tetap aktif di area Guru) -->
+  <!-- MODAL PORTAL GURU -->
   <div class="modal-backdrop" id="modalGuru">
     <div class="modal-card">
       <h2>
@@ -383,7 +429,7 @@
           <button type="button" class="action-btn btn-uji" style="padding:0.45rem 0.9rem; font-size:0.84rem;" onclick="prosesUpdateApiKey()">Simpan API Key Baru</button>
         </div>
 
-        <h3 style="font-size:1rem; color:#e9d5ff; margin:0 0 0.7rem 0;">✨ Buat Simulasi LKPD Baru (Otomatis 5 Soal Evaluasi)</h3>
+        <h3 style="font-size:1rem; color:#e9d5ff; margin:0 0 0.7rem 0;">✨ Buat Simulasi LKPD Berbasis Proses</h3>
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.8rem;">
           <div class="form-group">
@@ -407,27 +453,33 @@
           </div>
           <div class="form-group">
             <label>Elemen Capaian Pembelajaran (CP):</label>
-            <input type="text" id="ai_elemen" placeholder="Contoh: Basis Data / Akuntansi / TKJ">
+            <input type="text" id="ai_elemen" placeholder="Contoh: Sistem Bilangan / Basis Data / TKJ">
           </div>
         </div>
 
         <div class="form-group">
           <label>Deskripsi ATP / Materi Praktik yang Diinginkan:</label>
-          <textarea id="ai_deskripsi" rows="3" placeholder="Jelaskan kompetensi yang harus dipraktikkan siswa..."></textarea>
+          <textarea id="ai_deskripsi" rows="3" placeholder="Jelaskan kompetensi dan langkah pembuktian yang harus dilakukan siswa..."></textarea>
         </div>
 
-        <div class="form-group">
-          <label>Bentuk Simulasi Interaktif:</label>
-          <select id="ai_engine">
-            <option value="Otomatis pilih yang paling sesuai">Otomatis (Dipilihkan oleh Gemini AI)</option>
-            <option value="cli">Simulasi Terminal CLI / Kode (Linux / MikroTik / MySQL / Python)</option>
-            <option value="sequence">Simulasi Urutan Langkah / SOP (Drag & Drop)</option>
-            <option value="labform">Simulasi Studi Kasus Perhitungan / Analisa Diagnosa</option>
-          </select>
+        <div style="display:grid; grid-template-columns: 2fr 1fr; gap:0.8rem;">
+          <div class="form-group">
+            <label>Bentuk Simulasi Interaktif:</label>
+            <select id="ai_engine">
+              <option value="Otomatis pilih yang paling sesuai">Otomatis (Dipilihkan oleh Gemini AI)</option>
+              <option value="cli">Simulasi Terminal CLI / Kode</option>
+              <option value="sequence">Simulasi Urutan Langkah / SOP (Drag & Drop)</option>
+              <option value="labform">Simulasi Pembuktian Proses & Perhitungan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Jumlah Soal Evaluasi:</label>
+            <input type="number" id="ai_jml_eval" min="1" max="15" value="5" title="Tentukan jumlah soal evaluasi (1 - 15)">
+          </div>
         </div>
 
         <button type="button" class="action-btn btn-ai-submit" id="btnGenerateAI" onclick="generateAtpDenganGemini()">
-          ✨ Generate Simulasi LKPD + 5 Soal Evaluasi
+          ✨ Generate Simulasi LKPD Berbasis Proses
         </button>
       </div>
     </div>
@@ -519,37 +571,56 @@
       <div class="log-box" id="log-seq">> Susun seluruh komponen di sebelah kiri ke slot kanan.</div>
     </div>
 
-    <!-- ENGINE 3: LAB FORM / KALKULASI & STUDI KASUS -->
+    <!-- ENGINE 3: LAB FORM BERBASIS PEMBUKTIAN PROSES & SIMULATOR BIT -->
     <div id="sec-labform" class="panel lab-section">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
         <h2 id="title-form">Judul ATP</h2>
         <span>Uji: <strong id="uji-form" style="color:var(--accent);">0</strong>x</span>
       </div>
       <div class="tp-banner" id="tp-form"></div>
-      <div class="checklist-tugas" id="desc-form"></div>
+      <div class="checklist-tugas">
+        <span class="anti-copy-badge">🧪 Wajib Pembuktian Proses: Tuliskan langkah perhitungan/proses pada setiap nomor soal</span>
+        <div id="desc-form"></div>
+      </div>
+
+      <!-- Alat Bantu Simulasi Saklar 8-Bit (Otomatis muncul untuk materi Sistem Bilangan / Biner / Digital) -->
+      <div id="bitSimulatorContainer" class="bit-lab-box" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+          <strong style="color:#38bdf8; font-size:0.88rem;">🎛️ Meja Simulasi Pembuktian Bit (Klik Bit 0/1 untuk Menguji Nilai)</strong>
+          <button type="button" class="close-btn" style="font-size:0.75rem;" onclick="resetBitSimulator()">Nolkan Semua Bit</button>
+        </div>
+        <div class="bit-grid" id="bitGridCells"></div>
+        <div class="bit-readout" id="bitReadoutBar">
+          <span>Biner: <strong>00000000</strong></span>
+          <span>Desimal: <strong>0</strong></span>
+          <span>Heksadesimal: <strong>00</strong></span>
+          <span>Oktal: <strong>0</strong></span>
+        </div>
+      </div>
+
       <div class="lab-form-grid" id="fields-form"></div>
 
       <div class="btn-group">
-        <button type="button" class="action-btn btn-reset" onclick="resetLabForm()">Reset Jawaban</button>
-        <button type="button" class="action-btn btn-uji" onclick="ujiLabForm()">Validasi Jawaban</button>
+        <button type="button" class="action-btn btn-reset" onclick="resetLabForm()">Reset Proses & Jawaban</button>
+        <button type="button" class="action-btn btn-uji" onclick="ujiLabForm()">Validasi Proses & Hasil Simulasi</button>
       </div>
-      <div class="log-box" id="log-form">> Lengkapi parameter di atas lalu klik Validasi.</div>
+      <div class="log-box" id="log-form">> Lengkapi bukti langkah proses dan hasil simulasi pada setiap soal, lalu klik Validasi.</div>
     </div>
 
-    <!-- PANEL EVALUASI & ANALISIS PRAKTIK (MINIMAL 5 SOAL) -->
+    <!-- PANEL EVALUASI DINAMIS -->
     <div class="panel refleksi-box" id="refleksiBox">
       <div style="margin-bottom: 1rem;">
         <strong style="font-size:1.05rem; color:var(--accent);">
           📝 Evaluasi & Analisis Hasil Simulasi (<span id="labelSkenarioRefleksi"></span>)
         </strong>
         <p style="font-size:0.85rem; color:#cbd5e1; margin:0.2rem 0 0 0;">
-          Jawab seluruh pertanyaan evaluasi di bawah ini berdasarkan simulasi yang baru Anda selesaikan sebelum menyimpan nilai.
+          Jawab seluruh pertanyaan evaluasi di bawah ini berdasarkan pembuktian simulasi yang baru Anda lakukan.
         </p>
       </div>
 
       <div id="daftarSoalEvaluasi"></div>
 
-      <button type="button" class="action-btn btn-kirim" id="btnKirim" onclick="kirimKeSpreadsheet()">Simpan Hasil Praktik & Jawaban Evaluasi ke Database Guru</button>
+      <button type="button" class="action-btn btn-kirim" id="btnKirim" onclick="kirimKeSpreadsheet()">Simpan Nilai Proses & Jawaban Evaluasi ke Database Guru</button>
     </div>
 
   </main>
@@ -564,26 +635,19 @@
     const areaSiswa = document.getElementById('areaLkpdSiswa');
     if (!areaSiswa) return;
 
-    // Blokir klik kanan, copy, cut, paste, dan seleksi teks di area siswa
     ['copy', 'cut', 'paste', 'contextmenu', 'selectstart'].forEach(evtName => {
       areaSiswa.addEventListener(evtName, function(e) {
         e.preventDefault();
         if (evtName === 'paste' || evtName === 'copy') {
           Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'warning',
+            toast: true, position: 'top-end', icon: 'warning',
             title: 'Fitur Copy-Paste dinonaktifkan pada LKPD Siswa!',
-            showConfirmButton: false,
-            timer: 2000,
-            background: '#1e293b',
-            color: '#fbbf24'
+            showConfirmButton: false, timer: 2000, background: '#1e293b', color: '#fbbf24'
           });
         }
       });
     });
 
-    // Blokir pintasan Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A di area siswa
     areaSiswa.addEventListener('keydown', function(e) {
       if ((e.ctrlKey || e.metaKey) && ['c', 'v', 'x', 'a'].includes(e.key.toLowerCase())) {
         e.preventDefault();
@@ -593,19 +657,9 @@
 
   /* =========================================================
      2. MESIN ANIMASI ATMOSFER & CUACA DINAMIS SESUAI WAKTU
-        - Pagi (05:00-10:59): Berkabut + Tetesan Embun
-        - Siang (11:00-14:59): Hujan Turun
-        - Sore (15:00-17:59): Salju Turun & Kristal Salju
-        - Malam (18:00-04:59): Remang-remang Cahaya Kunang-kunang
      ========================================================= */
   const WeatherEngine = {
-    canvas: null,
-    ctx: null,
-    modeOverride: 'auto',
-    activePhase: 'pagi',
-    particles: [],
-    width: 0,
-    height: 0,
+    canvas: null, ctx: null, modeOverride: 'auto', activePhase: 'pagi', particles: [], width: 0, height: 0,
 
     init() {
       this.canvas = document.getElementById('weatherCanvas');
@@ -613,10 +667,7 @@
       this.resize();
       window.addEventListener('resize', () => this.resize());
       this.applyTimePhase();
-      // Cek pergantian jam otomatis setiap 1 menit
-      setInterval(() => {
-        if (this.modeOverride === 'auto') this.applyTimePhase();
-      }, 60000);
+      setInterval(() => { if (this.modeOverride === 'auto') this.applyTimePhase(); }, 60000);
       this.animate();
     },
 
@@ -645,69 +696,43 @@
     spawnParticles(phase) {
       this.particles = [];
       if (phase === 'pagi') {
-        // Tetesan embun pagi berkilau jatuh perlahan
         for (let i = 0; i < 45; i++) {
           this.particles.push({
-            type: 'dew',
-            x: Math.random() * this.width,
-            y: Math.random() * this.height,
-            r: 2 + Math.random() * 3.5,
-            vy: 0.6 + Math.random() * 1.1,
-            vx: (Math.random() - 0.5) * 0.25,
+            type: 'dew', x: Math.random() * this.width, y: Math.random() * this.height,
+            r: 2 + Math.random() * 3.5, vy: 0.6 + Math.random() * 1.1, vx: (Math.random() - 0.5) * 0.25,
             alpha: 0.35 + Math.random() * 0.45
           });
         }
       } else if (phase === 'siang') {
-        // Hujan turun dengan kemiringan alami
         for (let i = 0; i < 130; i++) {
           this.particles.push({
-            type: 'rain',
-            x: Math.random() * this.width,
-            y: Math.random() * this.height,
-            len: 14 + Math.random() * 16,
-            vy: 9 + Math.random() * 6,
-            vx: -1.8 - Math.random() * 1.2,
+            type: 'rain', x: Math.random() * this.width, y: Math.random() * this.height,
+            len: 14 + Math.random() * 16, vy: 9 + Math.random() * 6, vx: -1.8 - Math.random() * 1.2,
             alpha: 0.25 + Math.random() * 0.35
           });
         }
       } else if (phase === 'sore') {
-        // Kombinasi butiran salju lembut + kristal salju 6 sisi
         for (let i = 0; i < 55; i++) {
           this.particles.push({
-            type: 'snow',
-            x: Math.random() * this.width,
-            y: Math.random() * this.height,
-            r: 1.8 + Math.random() * 3,
-            vy: 0.9 + Math.random() * 1.4,
-            drift: Math.random() * Math.PI * 2,
+            type: 'snow', x: Math.random() * this.width, y: Math.random() * this.height,
+            r: 1.8 + Math.random() * 3, vy: 0.9 + Math.random() * 1.4, drift: Math.random() * Math.PI * 2,
             alpha: 0.5 + Math.random() * 0.45
           });
         }
         for (let i = 0; i < 24; i++) {
           this.particles.push({
-            type: 'crystal',
-            x: Math.random() * this.width,
-            y: Math.random() * this.height,
-            size: 7 + Math.random() * 7,
-            vy: 0.7 + Math.random() * 1.1,
-            angle: Math.random() * Math.PI * 2,
-            spin: (Math.random() - 0.5) * 0.025,
-            drift: Math.random() * Math.PI * 2,
-            alpha: 0.6 + Math.random() * 0.35
+            type: 'crystal', x: Math.random() * this.width, y: Math.random() * this.height,
+            size: 7 + Math.random() * 7, vy: 0.7 + Math.random() * 1.1,
+            angle: Math.random() * Math.PI * 2, spin: (Math.random() - 0.5) * 0.025,
+            drift: Math.random() * Math.PI * 2, alpha: 0.6 + Math.random() * 0.35
           });
         }
       } else if (phase === 'malam') {
-        // Kunang-kunang malam bercahaya keemasan melayang
         for (let i = 0; i < 42; i++) {
           this.particles.push({
-            type: 'firefly',
-            x: Math.random() * this.width,
-            y: Math.random() * this.height,
-            r: 2 + Math.random() * 2.8,
-            vx: (Math.random() - 0.5) * 0.7,
-            vy: (Math.random() - 0.5) * 0.6,
-            pulse: Math.random() * Math.PI * 2,
-            pulseSpeed: 0.02 + Math.random() * 0.03
+            type: 'firefly', x: Math.random() * this.width, y: Math.random() * this.height,
+            r: 2 + Math.random() * 2.8, vx: (Math.random() - 0.5) * 0.7, vy: (Math.random() - 0.5) * 0.6,
+            pulse: Math.random() * Math.PI * 2, pulseSpeed: 0.02 + Math.random() * 0.03
           });
         }
       }
@@ -722,13 +747,9 @@
       for (let i = 0; i < 6; i++) {
         ctx.rotate(Math.PI / 3);
         ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(0, -size);
-        // Cabang kristal kecil
-        ctx.moveTo(0, -size * 0.55);
-        ctx.lineTo(size * 0.25, -size * 0.78);
-        ctx.moveTo(0, -size * 0.55);
-        ctx.lineTo(-size * 0.25, -size * 0.78);
+        ctx.moveTo(0, 0); ctx.lineTo(0, -size);
+        ctx.moveTo(0, -size * 0.55); ctx.lineTo(size * 0.25, -size * 0.78);
+        ctx.moveTo(0, -size * 0.55); ctx.lineTo(-size * 0.25, -size * 0.78);
         ctx.stroke();
       }
       ctx.restore();
@@ -737,14 +758,10 @@
     animate() {
       const ctx = this.ctx;
       ctx.clearRect(0, 0, this.width, this.height);
-
       for (const p of this.particles) {
         if (p.type === 'dew') {
-          p.y += p.vy;
-          p.x += p.vx;
+          p.y += p.vy; p.x += p.vx;
           if (p.y > this.height + 10) { p.y = -10; p.x = Math.random() * this.width; }
-
-          // Bentuk tetesan embun berkilau
           ctx.save();
           ctx.beginPath();
           ctx.moveTo(p.x, p.y - p.r * 1.6);
@@ -753,78 +770,81 @@
           ctx.fillStyle = `rgba(186, 230, 253, ${p.alpha})`;
           ctx.fill();
           ctx.restore();
-
         } else if (p.type === 'rain') {
-          p.x += p.vx;
-          p.y += p.vy;
+          p.x += p.vx; p.y += p.vy;
           if (p.y > this.height + 20) { p.y = -20; p.x = Math.random() * (this.width + 100); }
           if (p.x < -20) p.x = this.width + 20;
-
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x + p.vx * 1.3, p.y + p.len);
-          ctx.strokeStyle = `rgba(147, 197, 253, ${p.alpha})`;
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.vx * 1.3, p.y + p.len);
+          ctx.strokeStyle = `rgba(147, 197, 253, ${p.alpha})`; ctx.lineWidth = 1.2; ctx.stroke();
         } else if (p.type === 'snow') {
-          p.drift += 0.02;
-          p.y += p.vy;
-          p.x += Math.sin(p.drift) * 0.6;
+          p.drift += 0.02; p.y += p.vy; p.x += Math.sin(p.drift) * 0.6;
           if (p.y > this.height + 10) { p.y = -10; p.x = Math.random() * this.width; }
-
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
-          ctx.fill();
-
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`; ctx.fill();
         } else if (p.type === 'crystal') {
-          p.drift += 0.015;
-          p.y += p.vy;
-          p.x += Math.sin(p.drift) * 0.8;
-          p.angle += p.spin;
+          p.drift += 0.015; p.y += p.vy; p.x += Math.sin(p.drift) * 0.8; p.angle += p.spin;
           if (p.y > this.height + 15) { p.y = -15; p.x = Math.random() * this.width; }
-
           this.drawCrystal(ctx, p.x, p.y, p.size, p.angle, p.alpha);
-
         } else if (p.type === 'firefly') {
-          p.pulse += p.pulseSpeed;
-          p.x += p.vx + Math.sin(p.pulse * 0.7) * 0.3;
-          p.y += p.vy + Math.cos(p.pulse * 0.5) * 0.3;
-          if (p.x < 0) p.x = this.width;
-          if (p.x > this.width) p.x = 0;
-          if (p.y < 0) p.y = this.height;
-          if (p.y > this.height) p.y = 0;
-
+          p.pulse += p.pulseSpeed; p.x += p.vx + Math.sin(p.pulse * 0.7) * 0.3; p.y += p.vy + Math.cos(p.pulse * 0.5) * 0.3;
+          if (p.x < 0) p.x = this.width; if (p.x > this.width) p.x = 0;
+          if (p.y < 0) p.y = this.height; if (p.y > this.height) p.y = 0;
           const glow = 0.25 + ((Math.sin(p.pulse) + 1) / 2) * 0.75;
           const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 5);
           grad.addColorStop(0, `rgba(254, 240, 138, ${glow})`);
           grad.addColorStop(0.4, `rgba(250, 204, 21, ${glow * 0.45})`);
           grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
-
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 5, 0, Math.PI * 2);
-          ctx.fillStyle = grad;
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 5, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
         }
       }
-
       requestAnimationFrame(() => this.animate());
     }
   };
 
-  function ubahSuasanaManual(val) {
-    WeatherEngine.modeOverride = val;
-    WeatherEngine.applyTimePhase();
+  function ubahSuasanaManual(val) { WeatherEngine.modeOverride = val; WeatherEngine.applyTimePhase(); }
+
+  /* =========================================================
+     3. SIMULATOR SAKLAR 8-BIT INTERAKTIF (UNTUK KONVERSI BILANGAN)
+     ========================================================= */
+  let bitStates = [0, 0, 0, 0, 0, 0, 0, 0];
+  const bitWeights = [128, 64, 32, 16, 8, 4, 2, 1];
+
+  function renderBitSimulator() {
+    const grid = document.getElementById('bitGridCells');
+    grid.innerHTML = '';
+    bitStates.forEach((val, idx) => {
+      const cell = document.createElement('div');
+      cell.className = 'bit-cell' + (val === 1 ? ' on' : '');
+      cell.onclick = () => {
+        bitStates[idx] = bitStates[idx] === 1 ? 0 : 1;
+        renderBitSimulator();
+      };
+      cell.innerHTML = `<span class="bit-weight">${bitWeights[idx]}</span><span class="bit-val">${val}</span>`;
+      grid.appendChild(cell);
+    });
+
+    const binerStr = bitStates.join('');
+    const desimalVal = parseInt(binerStr, 2);
+    const heksaVal = desimalVal.toString(16).toUpperCase().padStart(2, '0');
+    const oktalVal = desimalVal.toString(8);
+
+    document.getElementById('bitReadoutBar').innerHTML = `
+      <span>Biner: <strong style="color:#38bdf8;">${binerStr}</strong></span>
+      <span>Desimal: <strong style="color:#4ade80;">${desimalVal}</strong></span>
+      <span>Heksa: <strong style="color:#f472b6;">${heksaVal}</strong></span>
+      <span>Oktal: <strong style="color:#fbbf24;">${oktalVal}</strong></span>
+    `;
+  }
+
+  function resetBitSimulator() {
+    bitStates = [0, 0, 0, 0, 0, 0, 0, 0];
+    renderBitSimulator();
   }
 
   function swalNotif(icon, title, htmlText, focusId = null) {
     return Swal.fire({
-      icon: icon,
-      title: title,
-      html: htmlText,
-      background: '#1e293b',
-      color: '#f8fafc',
+      icon: icon, title: title, html: htmlText,
+      background: '#1e293b', color: '#f8fafc',
       confirmButtonColor: icon === 'error' ? '#ef4444' : (icon === 'warning' ? '#f59e0b' : '#10b981'),
       confirmButtonText: 'OK'
     }).then(() => {
@@ -842,7 +862,7 @@
   function autoHideSidebar() { if (!sidebarPinned) document.getElementById('sidebarNav').classList.remove('open'); }
 
   /* =========================================================
-     DATA SISWA CASCADING DROPDOWN (KELAS -> NAMA -> NISN)
+     4. DATA SISWA CASCADING DROPDOWN (KELAS -> NAMA -> NISN)
      ========================================================= */
   let DATA_SISWA = [];
 
@@ -866,8 +886,7 @@
     const daftarKelasUnik = [...new Set(DATA_SISWA.map(s => s.kelas))];
     daftarKelasUnik.forEach(kls => {
       const opt = document.createElement('option');
-      opt.value = kls;
-      opt.innerText = kls;
+      opt.value = kls; opt.innerText = kls;
       selKelas.appendChild(opt);
     });
 
@@ -879,8 +898,7 @@
     const selNama = document.getElementById('nama');
     const inputNis = document.getElementById('nis');
 
-    inputNis.value = '';
-    selNama.innerHTML = '';
+    inputNis.value = ''; selNama.innerHTML = '';
 
     if (!kelasDipilih) {
       selNama.innerHTML = '<option value="">-- Pilih Kelas Terlebih Dahulu --</option>';
@@ -892,9 +910,7 @@
     selNama.innerHTML = '<option value="">-- Pilih Nama Murid --</option>';
     siswaKelasIni.forEach(s => {
       const opt = document.createElement('option');
-      opt.value = s.nama;
-      opt.setAttribute('data-nisn', s.nisn);
-      opt.innerText = s.nama;
+      opt.value = s.nama; opt.setAttribute('data-nisn', s.nisn); opt.innerText = s.nama;
       selNama.appendChild(opt);
     });
     selNama.disabled = false;
@@ -904,16 +920,11 @@
     const selNama = document.getElementById('nama');
     const selectedOpt = selNama.options[selNama.selectedIndex];
     const inputNis = document.getElementById('nis');
-
-    if (selectedOpt && selectedOpt.value) {
-      inputNis.value = selectedOpt.getAttribute('data-nisn') || '';
-    } else {
-      inputNis.value = '';
-    }
+    inputNis.value = (selectedOpt && selectedOpt.value) ? (selectedOpt.getAttribute('data-nisn') || '') : '';
   }
 
   /* =========================================================
-     MANAJEMEN SESI GURU
+     5. MANAJEMEN SESI GURU
      ========================================================= */
   let sesiGuru = JSON.parse(sessionStorage.getItem('sesiGuruLKPD') || 'null');
 
@@ -966,8 +977,7 @@
 
     try {
       const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'signup_guru', namaGuru, mapel, email, password, kodeSekolah, apiKey })
       });
       const hasil = await res.json();
@@ -997,8 +1007,7 @@
 
     try {
       const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'signin_guru', email, password })
       });
       const hasil = await res.json();
@@ -1028,14 +1037,8 @@
 
     try {
       const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'update_apikey',
-          email: sesiGuru.email,
-          password: sesiGuru.password,
-          newApiKey
-        })
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'update_apikey', email: sesiGuru.email, password: sesiGuru.password, newApiKey })
       });
       const hasil = await res.json();
       if (hasil.status === 'success') {
@@ -1053,27 +1056,18 @@
 
   function logoutGuru() {
     Swal.fire({
-      title: 'Keluar dari Ruang Kerja Guru?',
-      text: 'Sesi login Anda akan diakhiri dari perangkat ini.',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#475569',
-      confirmButtonText: 'Ya, Sign Out',
-      cancelButtonText: 'Batal',
-      background: '#1e293b',
-      color: '#f8fafc'
+      title: 'Keluar dari Ruang Kerja Guru?', text: 'Sesi login Anda akan diakhiri dari perangkat ini.',
+      icon: 'question', showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#475569',
+      confirmButtonText: 'Ya, Sign Out', cancelButtonText: 'Batal', background: '#1e293b', color: '#f8fafc'
     }).then((result) => {
       if (result.isConfirmed) {
-        sesiGuru = null;
-        sessionStorage.removeItem('sesiGuruLKPD');
-        updateStatusTopbarGuru();
+        sesiGuru = null; sessionStorage.removeItem('sesiGuruLKPD'); updateStatusTopbarGuru();
       }
     });
   }
 
   /* =========================================================
-     KURIKULUM BAWAAN (DENGAN 5 SOAL EVALUASI LENGKAP)
+     6. KURIKULUM BAWAAN & SINKRONISASI SPREADSHEET
      ========================================================= */
   const KURIKULUM = {
     mt_ip: {
@@ -1108,10 +1102,7 @@
       const json = await res.json();
       if (json.status === 'success') {
         if (Array.isArray(json.data)) {
-          json.data.forEach(item => {
-            item.isAI = true;
-            KURIKULUM[item.id] = item;
-          });
+          json.data.forEach(item => { item.isAI = true; KURIKULUM[item.id] = item; });
         }
         if (Array.isArray(json.siswa)) {
           initDropdownSiswa(json.siswa);
@@ -1131,6 +1122,8 @@
     Object.keys(KURIKULUM).forEach(k => {
       if (KURIKULUM[k].percobaan === undefined) KURIKULUM[k].percobaan = 0;
       if (KURIKULUM[k].berhasil === undefined) KURIKULUM[k].berhasil = false;
+      if (KURIKULUM[k].skorRubrik === undefined) KURIKULUM[k].skorRubrik = 0;
+      if (KURIKULUM[k].buktiProses === undefined) KURIKULUM[k].buktiProses = '';
       if (KURIKULUM[k].tasks && !KURIKULUM[k].steps) {
         KURIKULUM[k].steps = KURIKULUM[k].tasks.map(() => false);
       }
@@ -1175,10 +1168,7 @@
           btn.onclick = () => pilihATP(atp.id);
 
           const guruTag = atp.pembuatNama ? `<br><span class="tag-guru">👩‍🏫 ${atp.pembuatNama} &bull; ${atp.fase}</span>` : '';
-          btn.innerHTML = `
-            <span class="atp-badge">${atp.kode || 'ATP'}</span>
-            <div>${atp.skenario}${guruTag}</div>
-          `;
+          btn.innerHTML = `<span class="atp-badge">${atp.kode || 'ATP'}</span><div>${atp.skenario}${guruTag}</div>`;
           elDetails.appendChild(btn);
         });
 
@@ -1201,6 +1191,7 @@
     const elemen = document.getElementById('ai_elemen').value.trim();
     const deskripsiAtp = document.getElementById('ai_deskripsi').value.trim();
     const preferensiEngine = document.getElementById('ai_engine').value;
+    const jumlahEvaluasi = Math.min(15, Math.max(1, parseInt(document.getElementById('ai_jml_eval').value, 10) || 5));
 
     if (!elemen || !deskripsiAtp) {
       swalNotif('warning', 'Data ATP Kurang', 'Harap isi <b>Elemen CP</b> dan <b>Deskripsi ATP</b> terlebih dahulu!');
@@ -1209,26 +1200,23 @@
 
     const btn = document.getElementById('btnGenerateAI');
     btn.disabled = true;
-    btn.innerText = "⏳ Gemini AI sedang menyusun simulasi & 5 soal evaluasi...";
+    btn.innerText = `⏳ Gemini AI menyusun LKPD + ${jumlahEvaluasi} soal evaluasi...`;
 
     Swal.fire({
       title: 'Menyusun Simulasi LKPD...',
-      html: 'Gemini AI sedang merancang skenario praktik beserta 5 soal evaluasi HOTS.',
-      allowOutsideClick: false,
-      background: '#1e293b',
-      color: '#f8fafc',
+      html: `Gemini AI sedang merancang simulasi pembuktian proses beserta <b>${jumlahEvaluasi} soal evaluasi</b>.`,
+      allowOutsideClick: false, background: '#1e293b', color: '#f8fafc',
       didOpen: () => { Swal.showLoading(); }
     });
 
     try {
       const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'generate_atp',
           email: sesiGuru.email,
           password: sesiGuru.password,
-          mapel, fase, kode, elemen, deskripsiAtp, preferensiEngine
+          mapel, fase, kode, elemen, deskripsiAtp, preferensiEngine, jumlahEvaluasi
         })
       });
       const hasil = await res.json();
@@ -1241,7 +1229,7 @@
         renderSidebarDinamis();
         tutupModalGuru();
         pilihATP(newAtp.id);
-        swalNotif('success', 'Simulasi LKPD Siap!', `Modul <b>${newAtp.skenario}</b> beserta 5 soal evaluasi berhasil dibuat dan disimpan.`);
+        swalNotif('success', 'Simulasi LKPD Siap!', `Modul <b>${newAtp.skenario}</b> beserta <b>${jumlahEvaluasi} soal evaluasi</b> berhasil dibuat.`);
       } else {
         throw new Error(hasil.pesan || "Gagal membuat simulasi.");
       }
@@ -1249,13 +1237,28 @@
       swalNotif('error', 'Gagal Generate Simulasi', e.message);
     } finally {
       btn.disabled = false;
-      btn.innerText = "✨ Generate Simulasi LKPD + 5 Soal Evaluasi";
+      btn.innerText = "✨ Generate Simulasi LKPD Berbasis Proses";
     }
   }
 
   /* =========================================================
-     NAVIGASI & RENDER ENGINE SIMULASI
+     7. NAVIGASI & RENDER ENGINE SIMULASI BERBASIS PROSES
      ========================================================= */
+  function deteksiMateriBit(data) {
+    if (data.bantu_bit_simulator === true) return true;
+    const teksGabungan = `${data.title} ${data.desc} ${data.elemen}`.toLowerCase();
+    return ['biner', 'heksadesimal', 'oktal', 'konversi bilangan', 'sistem bilangan', 'subnet'].some(k => teksGabungan.includes(k));
+  }
+
+  function sanitasiPlaceholderAntiBocor(f) {
+    if (!f.placeholder) return 'Ketik hasil perhitungan / jawaban Anda...';
+    // Cegah placeholder lama yang membocorkan jawaban persis sama dengan kunci
+    if (f.kunci && f.placeholder.toLowerCase().includes(f.kunci.toLowerCase())) {
+      return 'Ketik hasil jawaban Anda di sini...';
+    }
+    return f.placeholder;
+  }
+
   function pilihATP(atpId) {
     if (!KURIKULUM[atpId]) return;
     currentATP = atpId;
@@ -1304,18 +1307,41 @@
       document.getElementById('uji-form').innerText = data.percobaan;
       document.getElementById('desc-form').innerHTML = data.desc || '';
       document.getElementById('log-form').style.color = "#a7f3d0";
-      document.getElementById('log-form').innerText = "> Lengkapi parameter di atas lalu klik Validasi.";
+      document.getElementById('log-form').innerText = "> Lengkapi langkah pembuktian proses dan hasil akhir pada setiap nomor soal, lalu klik Validasi.";
+
+      // Tampilkan Simulator Bit 8-Bit jika materi sistem bilangan/digital
+      const bitBox = document.getElementById('bitSimulatorContainer');
+      if (deteksiMateriBit(data)) {
+        bitBox.style.display = 'block';
+        resetBitSimulator();
+      } else {
+        bitBox.style.display = 'none';
+      }
 
       let formHtml = '';
-      (data.fields || []).forEach(f => {
-        formHtml += `<div class="lab-field"><label for="${f.id}">${f.label}</label>`;
+      (data.fields || []).forEach((f, idx) => {
+        const safePlaceholder = sanitasiPlaceholderAntiBocor(f);
+        const prosesLabel = f.proses_label || `Langkah Pembuktian / Proses Perhitungan Soal ${idx + 1}:`;
+        const prosesPlaceholder = f.proses_placeholder || 'Tuliskan penjabaran langkah kerja atau cara menghitungnya sebelum mengisi jawaban akhir...';
+
+        formHtml += `<div class="lab-step-card" id="card_${f.id}">`;
+        formHtml += `<div class="lab-field"><label for="${f.id}">${idx + 1}. ${f.label}</label>`;
         if (f.type === 'select') {
           formHtml += `<select id="${f.id}">`;
           (f.options || []).forEach(opt => { formHtml += `<option value="${opt}">${opt}</option>`; });
           formHtml += `</select>`;
         } else {
-          formHtml += `<input type="text" id="${f.id}" autocomplete="off" placeholder="${f.placeholder || ''}">`;
+          formHtml += `<input type="text" id="${f.id}" autocomplete="off" placeholder="${safePlaceholder}">`;
         }
+        formHtml += `</div>`;
+
+        // Wajibkan pembuktian proses pada setiap item labform
+        formHtml += `
+          <div class="proses-box">
+            <label for="proses_${f.id}">✍️ ${prosesLabel}</label>
+            <textarea id="proses_${f.id}" rows="2" placeholder="${prosesPlaceholder}"></textarea>
+          </div>
+        `;
         formHtml += `</div>`;
       });
       document.getElementById('fields-form').innerHTML = formHtml;
@@ -1326,7 +1352,7 @@
   }
 
   /* =========================================================
-     RENDER 5 SOAL EVALUASI SECARA DINAMIS
+     8. RENDER SOAL EVALUASI DINAMIS
      ========================================================= */
   function getDaftarSoalEvaluasi(data) {
     if (Array.isArray(data.evaluasi) && data.evaluasi.length > 0) {
@@ -1335,10 +1361,8 @@
     const soalUtama = data.refleksi || `Jelaskan konsep utama dan tujuan dari praktik ${data.skenario}!`;
     return [
       soalUtama,
-      `Sebutkan parameter atau komponen paling krusial yang harus diperhatikan agar konfigurasi/langkah pada [${data.skenario}] berjalan tanpa error!`,
-      `Jika setelah melakukan langkah praktik [${data.skenario}] hasilnya gagal atau tidak berfungsi sesuai harapan, langkah pemeriksaan (troubleshooting) apa yang pertama kali Anda lakukan?`,
-      `Bagaimana keterkaitan hasil praktik [${data.skenario}] ini dengan tahapan kerja atau layanan berikutnya pada sistem secara keseluruhan?`,
-      `Berikan satu contoh penerapan nyata di dunia industri/kerja dari kompetensi [${data.skenario}] yang baru Anda simulasikan!`
+      `Jelaskan langkah pembuktian proses paling penting yang Anda lakukan pada [${data.skenario}]!`,
+      `Jika hasil simulasi [${data.skenario}] tidak sesuai harapan, langkah pemeriksaan (troubleshooting) apa yang Anda lakukan?`
     ];
   }
 
@@ -1367,7 +1391,7 @@
       container.innerHTML = html;
 
       btn.disabled = false;
-      btn.innerText = `Simpan Nilai & ${soalList.length} Jawaban Evaluasi [${data.skenario}] ke Database`;
+      btn.innerText = `Simpan Nilai Proses (${data.skorRubrik}/100) & ${soalList.length} Jawaban Evaluasi`;
     } else {
       box.style.display = 'none';
       container.innerHTML = '';
@@ -1375,8 +1399,16 @@
   }
 
   /* =========================================================
-     ENGINE 1, 2, 3 EXECUTORS
+     9. EXECUTORS & RUBRIK PENILAIAN PROSES (CLI, SEQUENCE, LABFORM)
      ========================================================= */
+  function hitungSkorRubrik(percobaan, totalLangkah, langkahValidPertama = totalLangkah) {
+    const rasioProses = totalLangkah > 0 ? (langkahValidPertama / totalLangkah) : 1;
+    const poinProses = rasioProses * 70; // 70% dari ketepatan proses
+    const penaltiUji = Math.max(0, (percobaan - 1) * 5);
+    const poinEfisiensi = Math.max(0, 30 - penaltiUji); // 30% dari efisiensi percobaan
+    return Math.min(100, Math.max(60, Math.round(poinProses + poinEfisiensi)));
+  }
+
   function runUniversalCli() {
     const data = KURIKULUM[currentATP];
     const input = document.getElementById('cli-input');
@@ -1417,12 +1449,18 @@
     data.percobaan++;
     document.getElementById('uji-cli').innerText = data.percobaan;
     const log = document.getElementById('log-cli');
+    const jmlSelesai = data.steps.filter(Boolean).length;
+
     if (data.steps.every(Boolean)) {
-      data.berhasil = true; log.style.color = "#4ade80";
-      log.innerText = `> SUKSES! Konfigurasi [${data.skenario}] valid dalam ${data.percobaan}x uji. Silakan kerjakan 5 soal evaluasi di bawah.`;
+      data.berhasil = true;
+      data.skorRubrik = hitungSkorRubrik(data.percobaan, data.tasks.length, jmlSelesai);
+      data.buktiProses = `CLI Selesai (${jmlSelesai}/${data.tasks.length} perintah valid, ${data.percobaan}x uji)`;
+      log.style.color = "#4ade80";
+      log.innerText = `> SUKSES! Konfigurasi [${data.skenario}] valid (${data.percobaan}x uji). Skor Proses: ${data.skorRubrik}/100.`;
     } else {
-      data.berhasil = false; log.style.color = "#f87171";
-      log.innerText = `> GAGAL: Masih ada langkah pada daftar tugas yang belum diselesaikan.`;
+      data.berhasil = false;
+      log.style.color = "#f87171";
+      log.innerText = `> GAGAL: Baru ${jmlSelesai} dari ${data.tasks.length} perintah yang berhasil dijalankan.`;
     }
     updateRefleksiPanel();
   }
@@ -1433,13 +1471,9 @@
     bank.innerHTML = ''; slot.innerHTML = '';
     (data.items || []).forEach(item => {
       const div = document.createElement('div');
-      div.className = 'item-drag';
-      div.draggable = true;
-      div.id = 'seq_' + item.id;
-      div.setAttribute('data-kode', item.kode);
-      div.setAttribute('data-prefix', data.prefix || 'Urutan');
-      div.ondragstart = drag;
-      div.onclick = function() { toggleSlot(this); };
+      div.className = 'item-drag'; div.draggable = true; div.id = 'seq_' + item.id;
+      div.setAttribute('data-kode', item.kode); div.setAttribute('data-prefix', data.prefix || 'Urutan');
+      div.ondragstart = drag; div.onclick = function() { toggleSlot(this); };
       div.innerHTML = `<span>${item.label}</span><span>⇄</span>`;
       bank.appendChild(div);
     });
@@ -1453,33 +1487,104 @@
     const data = KURIKULUM[currentATP];
     const slotItems = document.querySelectorAll('#slotRakit .item-drag');
     const log = document.getElementById('log-seq');
-    if (slotItems.length < data.kunci.length) { log.style.color = "#fbbf24"; log.innerText = `> PERINGATAN: Baru terpasang ${slotItems.length} dari ${data.kunci.length} item.`; return; }
+    if (slotItems.length < data.kunci.length) {
+      log.style.color = "#fbbf24";
+      log.innerText = `> PERINGATAN: Baru terpasang ${slotItems.length} dari ${data.kunci.length} item.`;
+      return;
+    }
     data.percobaan++; document.getElementById('uji-seq').innerText = data.percobaan;
     const susunan = Array.from(slotItems).map(el => el.getAttribute('data-kode'));
     let salah = [];
     for (let i = 0; i < data.kunci.length; i++) if (susunan[i] !== data.kunci[i]) salah.push(`${data.prefix || 'Urutan'} ${i + 1}`);
-    if (salah.length === 0) { data.berhasil = true; log.style.color = "#4ade80"; log.innerText = `> SUKSES (${data.skenario})! Valid dalam ${data.percobaan}x uji. Silakan kerjakan 5 soal evaluasi di bawah.`; }
-    else { data.berhasil = false; log.style.color = "#f87171"; log.innerText = `> GAGAL: Kesalahan urutan pada [${salah.join(', ')}].`; }
+
+    if (salah.length === 0) {
+      data.berhasil = true;
+      data.skorRubrik = hitungSkorRubrik(data.percobaan, data.kunci.length, data.kunci.length);
+      data.buktiProses = `Urutan SOP Valid: ${susunan.join(' -> ')} (${data.percobaan}x uji)`;
+      log.style.color = "#4ade80";
+      log.innerText = `> SUKSES (${data.skenario})! Valid dalam ${data.percobaan}x uji. Skor Proses: ${data.skorRubrik}/100.`;
+    } else {
+      data.berhasil = false;
+      log.style.color = "#f87171";
+      log.innerText = `> GAGAL: Kesalahan posisi proses pada [${salah.join(', ')}].`;
+    }
     updateRefleksiPanel();
   }
 
   function resetLabForm() {
-    const data = KURIKULUM[currentATP]; data.berhasil = false;
-    (data.fields || []).forEach(f => { const el = document.getElementById(f.id); if (f.type === 'select') el.selectedIndex = 0; else el.value = ''; });
+    const data = KURIKULUM[currentATP];
+    data.berhasil = false;
+    (data.fields || []).forEach(f => {
+      const el = document.getElementById(f.id);
+      if (f.type === 'select') el.selectedIndex = 0; else el.value = '';
+      const prosesEl = document.getElementById('proses_' + f.id);
+      if (prosesEl) prosesEl.value = '';
+      const card = document.getElementById('card_' + f.id);
+      if (card) card.classList.remove('step-valid', 'step-invalid');
+    });
     updateRefleksiPanel();
   }
+
   function ujiLabForm() {
-    const data = KURIKULUM[currentATP]; data.percobaan++; document.getElementById('uji-form').innerText = data.percobaan;
+    const data = KURIKULUM[currentATP];
+    data.percobaan++;
+    document.getElementById('uji-form').innerText = data.percobaan;
     const log = document.getElementById('log-form');
-    let salah = [];
-    (data.fields || []).forEach((f, idx) => { const val = document.getElementById(f.id).value.trim().toLowerCase(); if (!val.includes(f.kunci.toLowerCase())) salah.push(`Nomor ${idx + 1}`); });
-    if (salah.length === 0) { data.berhasil = true; log.style.color = "#4ade80"; log.innerText = `> SUKSES! Seluruh jawaban valid (${data.percobaan}x uji). Silakan kerjakan 5 soal evaluasi di bawah.`; }
-    else { data.berhasil = false; log.style.color = "#f87171"; log.innerText = `> GAGAL: Jawaban pada [${salah.join(', ')}] belum tepat.`; }
+
+    let hasilSalah = [];
+    let prosesKosong = [];
+    let logProsesSiswa = [];
+    let butirSempurna = 0;
+
+    (data.fields || []).forEach((f, idx) => {
+      const valHasil = document.getElementById(f.id).value.trim().toLowerCase();
+      const valProses = (document.getElementById('proses_' + f.id)?.value || '').trim();
+      const card = document.getElementById('card_' + f.id);
+
+      const hasilBenar = valHasil.includes(f.kunci.toLowerCase());
+      // Cek kelengkapan pembuktian proses (minimal 6 karakter penjabaran proses)
+      let prosesValid = valProses.length >= 6;
+      if (prosesValid && Array.isArray(f.proses_keywords) && f.proses_keywords.length > 0) {
+        // Minimal cocok dengan salah satu kata kunci langkah proses atau memuat operator/angka perhitungan
+        const pLower = valProses.toLowerCase();
+        const adaKeyword = f.proses_keywords.some(kw => pLower.includes(String(kw).toLowerCase()));
+        const adaPerhitungan = /[0-9=+\-*/^:]/.test(pLower);
+        prosesValid = adaKeyword || adaPerhitungan;
+      }
+
+      if (!hasilBenar) hasilSalah.push(`No.${idx + 1}`);
+      if (!prosesValid) prosesKosong.push(`No.${idx + 1}`);
+
+      if (card) {
+        card.classList.remove('step-valid', 'step-invalid');
+        card.classList.add((hasilBenar && prosesValid) ? 'step-valid' : 'step-invalid');
+      }
+
+      if (hasilBenar && prosesValid) butirSempurna++;
+      logProsesSiswa.push(`Soal ${idx + 1}: Hasil="${valHasil}" | Proses="${valProses}"`);
+    });
+
+    const totalSoal = (data.fields || []).length;
+
+    if (hasilSalah.length === 0 && prosesKosong.length === 0) {
+      data.berhasil = true;
+      data.skorRubrik = hitungSkorRubrik(data.percobaan, totalSoal, butirSempurna);
+      data.buktiProses = logProsesSiswa.join('\n');
+      log.style.color = "#4ade80";
+      log.innerText = `> SUKSES! Seluruh pembuktian proses & hasil akhir (${butirSempurna}/${totalSoal} butir) valid dalam ${data.percobaan}x uji.\n> Skor Proses & Ketepatan: ${data.skorRubrik}/100. Silakan lanjut mengisi soal evaluasi di bawah.`;
+    } else {
+      data.berhasil = false;
+      log.style.color = "#f87171";
+      let pesanError = `> VALIDASI BELUM LOLOS (${butirSempurna}/${totalSoal} butir valid):`;
+      if (prosesKosong.length > 0) pesanError += `\n  - Bukti langkah/proses perhitungan belum ditulis lengkap pada: [${prosesKosong.join(', ')}].`;
+      if (hasilSalah.length > 0) pesanError += `\n  - Hasil akhir konversi/kalkulasi belum tepat pada: [${hasilSalah.join(', ')}].`;
+      log.innerText = pesanError;
+    }
     updateRefleksiPanel();
   }
 
   /* =========================================================
-     KIRIM NILAI & GABUNGAN 5 JAWABAN EVALUASI KE SPREADSHEET
+     10. KIRIM NILAI PROSES & JAWABAN EVALUASI KE SPREADSHEET
      ========================================================= */
   async function kirimKeSpreadsheet() {
     const kelas = document.getElementById('kelas').value.trim();
@@ -1497,7 +1602,7 @@
     for (let i = 0; i < textareas.length; i++) {
       const ans = textareas[i].value.trim();
       if (!ans) {
-        swalNotif('warning', `Soal ${i + 1} Belum Dijawab`, `Harap isi jawaban untuk <b>Soal ${i + 1}</b> terlebih dahulu sebelum mengirim nilai!`, textareas[i].id);
+        swalNotif('warning', `Soal Evaluasi ${i + 1} Belum Dijawab`, `Harap isi jawaban untuk <b>Soal ${i + 1}</b> terlebih dahulu sebelum mengirim nilai!`, textareas[i].id);
         return;
       }
       gabunganJawaban.push(`[${i + 1}] ${ans}`);
@@ -1510,8 +1615,7 @@
 
     try {
       const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'simpan_nilai',
           nis, nama, kelas,
@@ -1519,6 +1623,8 @@
           skenario: data.skenario,
           berhasil: data.berhasil,
           percobaan: data.percobaan,
+          skorRubrik: data.skorRubrik,
+          buktiProses: data.buktiProses,
           refleksi: refleksiTerformat
         })
       });
@@ -1526,13 +1632,13 @@
       if (hasil.status === 'success') {
         const navBtn = document.getElementById('nav-' + currentATP);
         if (navBtn) navBtn.classList.add('done');
-        swalNotif('success', 'Nilai & Evaluasi Tersimpan!', `<b>${nama}</b> (${kelas})<br>${hasil.pesan}<br>Skor Akhir Praktik: <b style="font-size:1.3rem; color:#4ade80;">${hasil.skor}</b>`);
-        btn.innerText = `✓ Nilai & 5 Jawaban Evaluasi [${data.skenario}] Tersimpan`;
+        swalNotif('success', 'Nilai & Bukti Proses Tersimpan!', `<b>${nama}</b> (${kelas})<br>${hasil.pesan}<br>Skor Rubrik Proses: <b style="font-size:1.3rem; color:#4ade80;">${hasil.skor} / 100</b>`);
+        btn.innerText = `✓ Nilai Proses (${hasil.skor}) & Evaluasi Tersimpan`;
       } else throw new Error(hasil.pesan);
     } catch (e) {
       swalNotif('error', 'Gagal Menyimpan Data', e.message);
       btn.disabled = false;
-      btn.innerText = `Simpan Nilai & Jawaban Evaluasi [${data.skenario}] ke Database Guru`;
+      btn.innerText = `Simpan Nilai Proses & Jawaban Evaluasi ke Database Guru`;
     }
   }
 
