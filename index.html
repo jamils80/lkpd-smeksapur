@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal LKPD Virtual Dinamis Multi-Mapel (BYOK Gemini AI)</title>
-  <!-- Pustaka SweetAlert2 -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     :root {
@@ -19,8 +18,6 @@
     }
     * { box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg-dark); color: #f8fafc; margin: 0; line-height: 1.5; overflow-x: hidden; }
-
-    /* Custom SweetAlert2 Z-Index agar selalu di atas Modal Guru */
     .swal2-container { z-index: 3000 !important; }
 
     /* Top Bar */
@@ -48,7 +45,7 @@
     .sidebar-header h1 { font-size: 1.05rem; color: var(--accent); margin: 0; }
     .close-btn { background: transparent; border: 1px solid #475569; color: #cbd5e1; border-radius: 5px; padding: 0.25rem 0.6rem; cursor: pointer; font-weight: bold; }
 
-    /* Accordion Bertingkat: Mata Pelajaran -> Elemen CP -> ATP */
+    /* Accordion Bertingkat */
     details.mapel-acc { background: #111827; border: 1px solid #1e293b; border-radius: 8px; margin-bottom: 0.75rem; overflow: hidden; }
     details.mapel-acc > summary { padding: 0.7rem 0.85rem; font-weight: 700; font-size: 0.88rem; color: #f8fafc; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; background: #162032; }
     details.mapel-acc > summary::after { content: "▼"; font-size: 0.7rem; color: var(--accent); transition: transform 0.2s; }
@@ -81,13 +78,17 @@
     .form-group { margin-bottom: 0.85rem; }
     .form-group label { display: block; font-size: 0.84rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.3rem; }
 
-    /* Konten Utama */
+    /* Konten Utama & Identitas Siswa */
     .main-content { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; }
     .panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
     h2 { font-size: 1.2rem; color: #f1f5f9; margin: 0 0 0.4rem 0; }
-    .grid-identitas { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; margin-top: 0.8rem; }
+    .grid-identitas { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 0.8rem; margin-top: 0.8rem; }
+    @media (max-width: 680px) { .grid-identitas { grid-template-columns: 1fr; } }
+    .id-field label { display: block; font-size: 0.78rem; color: #94a3b8; margin-bottom: 0.25rem; font-weight: 600; }
+
     input, select, textarea { width: 100%; padding: 0.65rem; border-radius: 6px; border: 1px solid #475569; background: var(--bg-dark); color: #fff; font-size: 0.92rem; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
+    input[readonly] { background: #0b1120; color: #38bdf8; font-weight: 700; border-color: #1e293b; cursor: not-allowed; }
 
     .tp-banner { background: var(--bg-dark); border: 1px solid var(--border); border-left: 4px solid var(--accent); padding: 0.9rem 1.1rem; border-radius: 6px; margin: 1rem 0; font-size: 0.9rem; color: #cbd5e1; }
     .tp-banner strong { color: var(--accent); display: block; margin-bottom: 0.25rem; }
@@ -142,7 +143,7 @@
         <span>👩‍🏫</span> <span id="labelTopGuru">Portal Guru (Sign In / Buat ATP)</span>
       </button>
     </div>
-    <div class="active-breadcrumb" id="topbarInfo">Memuat kurikulum dinamis...</div>
+    <div class="active-breadcrumb" id="topbarInfo">Memuat data siswa & kurikulum...</div>
   </header>
 
   <!-- SIDEBAR DINAMIS -->
@@ -165,7 +166,6 @@
         <button type="button" class="close-btn" onclick="tutupModalGuru()">✕</button>
       </h2>
 
-      <!-- VIEW A: BELUM LOGIN -->
       <div id="guruAuthView">
         <div class="auth-tabs">
           <button type="button" class="auth-tab-btn active" id="tabSignIn" onclick="switchAuthTab('signin')">Sign In Guru</button>
@@ -214,7 +214,6 @@
           <div class="form-group">
             <label>Gemini API Key Pribadi (<a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:#38bdf8;">Ambil gratis di Google AI Studio</a>):</label>
             <input type="password" id="up_apikey" placeholder="AIzaSy...">
-            <small style="color:#94a3b8; font-size:0.76rem;">API Key Anda disimpan privat pada profil Anda dan hanya digunakan saat Anda men-generate ATP.</small>
           </div>
           <button type="button" class="action-btn btn-ai-submit" id="btnDoSignUp" onclick="prosesSignUpGuru()">
             Daftar Akun & Simpan Gemini API Key
@@ -222,7 +221,6 @@
         </div>
       </div>
 
-      <!-- VIEW B: SUDAH LOGIN -->
       <div id="guruWorkspaceView" style="display:none;">
         <div class="guru-profile-bar">
           <div>
@@ -267,7 +265,7 @@
           </div>
           <div class="form-group">
             <label>Elemen Capaian Pembelajaran (CP):</label>
-            <input type="text" id="ai_elemen" placeholder="Contoh: Basis Data / Akuntansi Keuangan / TKJ">
+            <input type="text" id="ai_elemen" placeholder="Contoh: Basis Data / Akuntansi / TKJ">
           </div>
         </div>
 
@@ -296,15 +294,29 @@
   <!-- AREA KERJA UTAMA SISWA -->
   <main class="main-content" onclick="tutupSidebar()">
 
+    <!-- IDENTITAS SISWA: DROPDOWN KELAS -> DROPDOWN NAMA -> NISN OTOMATIS -->
     <div class="panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
         <strong style="color:var(--accent);">Identitas Peserta Didik</strong>
-        <small style="color:#94a3b8;">Klik <strong>☰ Daftar ATP & Mata Pelajaran</strong> di kiri atas untuk memilih praktikum</small>
+        <small style="color:#94a3b8;" id="statusLoadSiswa">Memuat daftar kelas & siswa...</small>
       </div>
       <div class="grid-identitas">
-        <input type="text" id="nis" placeholder="NIS / Nomor Absen (Wajib)">
-        <input type="text" id="nama" placeholder="Nama Lengkap Siswa (Wajib)">
-        <input type="text" id="kelas" placeholder="Kelas & Jurusan (Contoh: XI TKJ 1 / XI AKL 2)">
+        <div class="id-field">
+          <label for="kelas">1. Pilih Kelas:</label>
+          <select id="kelas" onchange="onKelasChange()">
+            <option value="">-- Memuat Kelas... --</option>
+          </select>
+        </div>
+        <div class="id-field">
+          <label for="nama">2. Pilih Nama Murid:</label>
+          <select id="nama" onchange="onNamaChange()" disabled>
+            <option value="">-- Pilih Kelas Terlebih Dahulu --</option>
+          </select>
+        </div>
+        <div class="id-field">
+          <label for="nis">3. NISN (Otomatis):</label>
+          <input type="text" id="nis" placeholder="Otomatis terisi" readonly>
+        </div>
       </div>
     </div>
 
@@ -394,9 +406,6 @@
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbx-EzsfjyRSY3OCRwl_EiZdDJuV-eYPWCKHSLg_9wFqdt-b5P1GBvH8kn7XxYNabMMYSQ/exec";
 
-  /* =========================================================
-     HELPER SWEETALERT2 TEMA GELAP (PENGGANTI BROWSER ALERT)
-     ========================================================= */
   function swalNotif(icon, title, htmlText, focusId = null) {
     return Swal.fire({
       icon: icon,
@@ -405,10 +414,7 @@
       background: '#1e293b',
       color: '#f8fafc',
       confirmButtonColor: icon === 'error' ? '#ef4444' : (icon === 'warning' ? '#f59e0b' : '#10b981'),
-      confirmButtonText: 'OK',
-      customClass: {
-        popup: 'border border-slate-600 rounded-xl'
-      }
+      confirmButtonText: 'OK'
     }).then(() => {
       if (focusId) {
         const el = document.getElementById(focusId);
@@ -422,6 +428,78 @@
   function tutupSidebar() { sidebarPinned = false; document.getElementById('sidebarNav').classList.remove('open'); }
   function toggleSidebar() { const sb = document.getElementById('sidebarNav'); sidebarPinned = !sb.classList.contains('open'); sb.classList.toggle('open'); }
   function autoHideSidebar() { if (!sidebarPinned) document.getElementById('sidebarNav').classList.remove('open'); }
+
+  /* =========================================================
+     DATA SISWA CASCADING DROPDOWN (KELAS -> NAMA -> NISN)
+     ========================================================= */
+  let DATA_SISWA = [];
+
+  function initDropdownSiswa(listSiswa) {
+    DATA_SISWA = listSiswa || [];
+    const selKelas = document.getElementById('kelas');
+    const selNama = document.getElementById('nama');
+    const inputNis = document.getElementById('nis');
+    const statusLabel = document.getElementById('statusLoadSiswa');
+
+    selKelas.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+    selNama.innerHTML = '<option value="">-- Pilih Kelas Terlebih Dahulu --</option>';
+    selNama.disabled = true;
+    inputNis.value = '';
+
+    if (DATA_SISWA.length === 0) {
+      statusLabel.innerText = 'Data sheet Siswa kosong / belum terhubung';
+      return;
+    }
+
+    // Ambil daftar kelas unik sesuai urutan di Spreadsheet
+    const daftarKelasUnik = [...new Set(DATA_SISWA.map(s => s.kelas))];
+    daftarKelasUnik.forEach(kls => {
+      const opt = document.createElement('option');
+      opt.value = kls;
+      opt.innerText = kls;
+      selKelas.appendChild(opt);
+    });
+
+    statusLabel.innerText = `Tersedia ${daftarKelasUnik.length} Kelas (${DATA_SISWA.length} Murid)`;
+  }
+
+  function onKelasChange() {
+    const kelasDipilih = document.getElementById('kelas').value;
+    const selNama = document.getElementById('nama');
+    const inputNis = document.getElementById('nis');
+
+    inputNis.value = '';
+    selNama.innerHTML = '';
+
+    if (!kelasDipilih) {
+      selNama.innerHTML = '<option value="">-- Pilih Kelas Terlebih Dahulu --</option>';
+      selNama.disabled = true;
+      return;
+    }
+
+    const siswaKelasIni = DATA_SISWA.filter(s => s.kelas === kelasDipilih);
+    selNama.innerHTML = '<option value="">-- Pilih Nama Murid --</option>';
+    siswaKelasIni.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.nama;
+      opt.setAttribute('data-nisn', s.nisn);
+      opt.innerText = s.nama;
+      selNama.appendChild(opt);
+    });
+    selNama.disabled = false;
+  }
+
+  function onNamaChange() {
+    const selNama = document.getElementById('nama');
+    const selectedOpt = selNama.options[selNama.selectedIndex];
+    const inputNis = document.getElementById('nis');
+
+    if (selectedOpt && selectedOpt.value) {
+      inputNis.value = selectedOpt.getAttribute('data-nisn') || '';
+    } else {
+      inputNis.value = '';
+    }
+  }
 
   /* =========================================================
      MANAJEMEN SESI GURU (SIGN IN / SIGN UP / BYOK API KEY)
@@ -444,10 +522,7 @@
     }
   }
 
-  function bukaModalGuru() {
-    updateStatusTopbarGuru();
-    document.getElementById('modalGuru').classList.add('show');
-  }
+  function bukaModalGuru() { updateStatusTopbarGuru(); document.getElementById('modalGuru').classList.add('show'); }
   function tutupModalGuru() { document.getElementById('modalGuru').classList.remove('show'); }
 
   function switchAuthTab(tab) {
@@ -521,14 +596,9 @@
         sessionStorage.setItem('sesiGuruLKPD', JSON.stringify(sesiGuru));
         updateStatusTopbarGuru();
         Swal.fire({
-          toast: true,
-          position: 'top-end',
-          icon: 'success',
+          toast: true, position: 'top-end', icon: 'success',
           title: `Selamat datang, ${sesiGuru.namaGuru}`,
-          showConfirmButton: false,
-          timer: 2500,
-          background: '#1e293b',
-          color: '#f8fafc'
+          showConfirmButton: false, timer: 2500, background: '#1e293b', color: '#f8fafc'
         });
       } else throw new Error(hasil.pesan);
     } catch (e) {
@@ -592,7 +662,7 @@
   }
 
   /* =========================================================
-     KURIKULUM BAWAAN + DATA DINAMIS DARI DATABASE MULTI-GURU
+     KURIKULUM & SINKRONISASI DATA DARI SPREADSHEET
      ========================================================= */
   const KURIKULUM = {
     mt_ip: {
@@ -615,18 +685,24 @@
 
   let currentATP = 'mt_ip';
 
-  async function muatKurikulumDinamis() {
+  async function muatDataAwalDariSpreadsheet() {
     try {
       const res = await fetch(API_URL);
       const json = await res.json();
-      if (json.status === 'success' && Array.isArray(json.data)) {
-        json.data.forEach(item => {
-          item.isAI = true;
-          KURIKULUM[item.id] = item;
-        });
+      if (json.status === 'success') {
+        if (Array.isArray(json.data)) {
+          json.data.forEach(item => {
+            item.isAI = true;
+            KURIKULUM[item.id] = item;
+          });
+        }
+        if (Array.isArray(json.siswa)) {
+          initDropdownSiswa(json.siswa);
+        }
       }
     } catch (e) {
-      console.warn("Menggunakan kurikulum lokal bawaan:", e);
+      console.warn("Gagal sinkronisasi awal:", e);
+      document.getElementById('statusLoadSiswa').innerText = 'Gagal memuat sheet Siswa';
     }
     inisialisasiStateKurikulum();
     renderSidebarDinamis();
@@ -696,9 +772,6 @@
     });
   }
 
-  /* =========================================================
-     GENERATE ATP MENGGUNAKAN GEMINI API KEY MILIK GURU LOGIN
-     ========================================================= */
   async function generateAtpDenganGemini() {
     if (!sesiGuru) {
       swalNotif('warning', 'Sesi Berakhir', 'Silakan Sign In sebagai guru terlebih dahulu!');
@@ -956,14 +1029,14 @@
   }
 
   async function kirimKeSpreadsheet() {
-    const nis = document.getElementById('nis').value.trim();
-    const nama = document.getElementById('nama').value.trim();
     const kelas = document.getElementById('kelas').value.trim();
+    const nama = document.getElementById('nama').value.trim();
+    const nis = document.getElementById('nis').value.trim();
     const refleksi = document.getElementById('jawabanRefleksi').value.trim();
     const data = KURIKULUM[currentATP];
 
-    if (!nis || !nama || !kelas) {
-      swalNotif('warning', 'Identitas Belum Lengkap', 'Harap lengkapi <b>NIS</b>, <b>Nama Lengkap</b>, dan <b>Kelas</b> sebelum mengirim nilai!', !nis ? 'nis' : (!nama ? 'nama' : 'kelas'));
+    if (!kelas || !nama || !nis) {
+      swalNotif('warning', 'Identitas Belum Dipilih', 'Silakan pilih <b>Kelas</b> dan <b>Nama Murid</b> terlebih dahulu pada panel Identitas Peserta Didik!', !kelas ? 'kelas' : 'nama');
       return;
     }
     if (!refleksi) {
@@ -992,7 +1065,7 @@
       if (hasil.status === 'success') {
         const navBtn = document.getElementById('nav-' + currentATP);
         if (navBtn) navBtn.classList.add('done');
-        swalNotif('success', 'Nilai Tersimpan!', `${hasil.pesan}<br>Skor Akhir Praktik: <b style="font-size:1.3rem; color:#4ade80;">${hasil.skor}</b>`);
+        swalNotif('success', 'Nilai Tersimpan!', `<b>${nama}</b> (${kelas})<br>${hasil.pesan}<br>Skor Akhir Praktik: <b style="font-size:1.3rem; color:#4ade80;">${hasil.skor}</b>`);
         btn.innerText = `✓ Nilai [${data.skenario}] Tersimpan`;
       } else throw new Error(hasil.pesan);
     } catch (e) {
@@ -1002,7 +1075,7 @@
     }
   }
 
-  muatKurikulumDinamis();
+  muatDataAwalDariSpreadsheet();
 </script>
 </body>
 </html>
