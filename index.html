@@ -8,26 +8,126 @@
   <style>
     :root {
       --bg-dark: #0f172a;
-      --sidebar-bg: #0b1120;
-      --panel-bg: #1e293b;
-      --border: #334155;
+      --sidebar-bg: rgba(11, 17, 32, 0.94);
+      --panel-bg: rgba(15, 23, 42, 0.80);
+      --border: rgba(148, 163, 184, 0.28);
       --accent: #38bdf8;
       --ai-purple: #a855f7;
       --success: #10b981;
       --warning: #f59e0b;
     }
     * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg-dark); color: #f8fafc; margin: 0; line-height: 1.5; overflow-x: hidden; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      background-image:
+        url('https://drive.google.com/thumbnail?id=1Vo2a5qqGEPQm3XzyB0-qZr9NdBvNtXGX&sz=w1920'),
+        url('https://drive.google.com/uc?export=view&id=1Vo2a5qqGEPQm3XzyB0-qZr9NdBvNtXGX');
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      color: #f8fafc;
+      margin: 0;
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Overlay Warna Dinamis Sesuai Waktu (Pagi, Siang, Sore, Malam) */
+    .time-atmosphere-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      transition: background 1.2s ease;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.62) 0%, rgba(15, 23, 42, 0.78) 100%);
+    }
+    body.waktu-pagi .time-atmosphere-overlay {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(224, 242, 254, 0.25), transparent 55%),
+        linear-gradient(180deg, rgba(14, 116, 144, 0.35) 0%, rgba(15, 23, 42, 0.68) 100%);
+    }
+    body.waktu-siang .time-atmosphere-overlay {
+      background:
+        linear-gradient(180deg, rgba(30, 58, 138, 0.32) 0%, rgba(15, 23, 42, 0.66) 100%);
+    }
+    body.waktu-sore .time-atmosphere-overlay {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(251, 146, 60, 0.28), transparent 55%),
+        linear-gradient(180deg, rgba(124, 45, 18, 0.36) 0%, rgba(15, 23, 42, 0.72) 100%);
+    }
+    body.waktu-malam .time-atmosphere-overlay {
+      background:
+        radial-gradient(circle at 50% 30%, rgba(250, 204, 21, 0.08), transparent 60%),
+        linear-gradient(180deg, rgba(2, 6, 23, 0.65) 0%, rgba(9, 13, 22, 0.82) 100%);
+    }
+
+    /* Lapisan Kabut Lembut (Aktif di Suasana Pagi / Berkabut) */
+    .fog-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      background:
+        radial-gradient(ellipse at 30% 60%, rgba(226, 232, 240, 0.22) 0%, transparent 60%),
+        radial-gradient(ellipse at 75% 40%, rgba(186, 230, 253, 0.18) 0%, transparent 55%);
+      animation: fogDrift 16s ease-in-out infinite alternate;
+    }
+    body.waktu-pagi .fog-layer { opacity: 1; }
+    @keyframes fogDrift {
+      0% { transform: translateX(-3%) scale(1.02); }
+      100% { transform: translateX(3%) scale(1.06); }
+    }
+
+    /* Canvas Efek Partikel Dinamis (Embun, Hujan, Salju, Kristal Salju, Kunang-kunang) */
+    #weatherCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 2;
+      pointer-events: none;
+    }
+
     .swal2-container { z-index: 3000 !important; }
 
     /* Top Bar */
-    .topbar { background: #111827; border-bottom: 1px solid var(--border); padding: 0.75rem 1.2rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 900; gap: 0.8rem; flex-wrap: wrap; }
+    .topbar {
+      background: rgba(17, 24, 39, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.7rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
     .topbar-left { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-    .toggle-sidebar-btn { background: #0c4a6e; color: #38bdf8; border: 1px solid var(--accent); padding: 0.5rem 0.9rem; border-radius: 6px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-size: 0.86rem; }
+    .topbar-right { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
+    .toggle-sidebar-btn { background: #0c4a6e; color: #38bdf8; border: 1px solid var(--accent); padding: 0.48rem 0.85rem; border-radius: 6px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; }
     .toggle-sidebar-btn:hover { background: var(--accent); color: #0c4a6e; }
-    .ai-builder-btn { background: linear-gradient(135deg, #7e22ce, #4f46e5); color: #fff; border: 1px solid #c084fc; padding: 0.5rem 0.9rem; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.86rem; display: flex; align-items: center; gap: 0.4rem; }
+    .ai-builder-btn { background: linear-gradient(135deg, #7e22ce, #4f46e5); color: #fff; border: 1px solid #c084fc; padding: 0.48rem 0.85rem; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.84rem; display: flex; align-items: center; gap: 0.4rem; }
     .ai-builder-btn:hover { opacity: 0.9; }
-    .active-breadcrumb { font-size: 0.84rem; color: #cbd5e1; }
+    .weather-pill {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 0.38rem 0.6rem;
+      font-size: 0.78rem;
+      width: auto;
+      cursor: pointer;
+    }
+    .active-breadcrumb { font-size: 0.83rem; color: #cbd5e1; }
 
     /* Sensor Hover Sidebar */
     .hover-sensor { position: fixed; top: 0; left: 0; width: 14px; height: 100vh; z-index: 998; }
@@ -35,7 +135,10 @@
     /* Sidebar Auto-Hide */
     .sidebar {
       position: fixed; top: 0; left: 0; width: 390px; max-width: 92vw; height: 100vh;
-      background: var(--sidebar-bg); border-right: 1px solid var(--border);
+      background: var(--sidebar-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-right: 1px solid var(--border);
       padding: 1rem; overflow-y: auto; z-index: 1000;
       transform: translateX(-100%); transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
       box-shadow: 8px 0 28px rgba(0,0,0,0.75);
@@ -46,7 +149,7 @@
     .close-btn { background: transparent; border: 1px solid #475569; color: #cbd5e1; border-radius: 5px; padding: 0.25rem 0.6rem; cursor: pointer; font-weight: bold; }
 
     /* Accordion Bertingkat */
-    details.mapel-acc { background: #111827; border: 1px solid #1e293b; border-radius: 8px; margin-bottom: 0.75rem; overflow: hidden; }
+    details.mapel-acc { background: rgba(17, 24, 39, 0.85); border: 1px solid #1e293b; border-radius: 8px; margin-bottom: 0.75rem; overflow: hidden; }
     details.mapel-acc > summary { padding: 0.7rem 0.85rem; font-weight: 700; font-size: 0.88rem; color: #f8fafc; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; background: #162032; }
     details.mapel-acc > summary::after { content: "▼"; font-size: 0.7rem; color: var(--accent); transition: transform 0.2s; }
     details.mapel-acc[open] > summary::after { transform: rotate(180deg); }
@@ -78,23 +181,42 @@
     .form-group { margin-bottom: 0.85rem; }
     .form-group label { display: block; font-size: 0.84rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.3rem; }
 
-    /* Konten Utama & Identitas Siswa */
-    .main-content { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; }
-    .panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    /* Konten Utama & Proteksi Anti-Copy pada LKPD Siswa */
+    .main-content {
+      position: relative;
+      z-index: 10;
+      max-width: 960px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+    .panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
     h2 { font-size: 1.2rem; color: #f1f5f9; margin: 0 0 0.4rem 0; }
     .grid-identitas { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 0.8rem; margin-top: 0.8rem; }
     @media (max-width: 680px) { .grid-identitas { grid-template-columns: 1fr; } }
     .id-field label { display: block; font-size: 0.78rem; color: #94a3b8; margin-bottom: 0.25rem; font-weight: 600; }
 
-    input, select, textarea { width: 100%; padding: 0.65rem; border-radius: 6px; border: 1px solid #475569; background: var(--bg-dark); color: #fff; font-size: 0.92rem; }
+    input, select, textarea { width: 100%; padding: 0.65rem; border-radius: 6px; border: 1px solid #475569; background: rgba(15, 23, 42, 0.9); color: #fff; font-size: 0.92rem; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
-    input[readonly] { background: #0b1120; color: #38bdf8; font-weight: 700; border-color: #1e293b; cursor: not-allowed; }
+    input[readonly] { background: rgba(11, 17, 32, 0.9); color: #38bdf8; font-weight: 700; border-color: #1e293b; cursor: not-allowed; }
 
-    .tp-banner { background: var(--bg-dark); border: 1px solid var(--border); border-left: 4px solid var(--accent); padding: 0.9rem 1.1rem; border-radius: 6px; margin: 1rem 0; font-size: 0.9rem; color: #cbd5e1; }
+    .tp-banner { background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); border-left: 4px solid var(--accent); padding: 0.9rem 1.1rem; border-radius: 6px; margin: 1rem 0; font-size: 0.9rem; color: #cbd5e1; }
     .tp-banner strong { color: var(--accent); display: block; margin-bottom: 0.25rem; }
 
     /* Terminal CLI */
-    .cli-window { background: #020617; border: 1px solid #334155; border-radius: 8px; font-family: 'Courier New', monospace; overflow: hidden; margin-top: 1rem; }
+    .cli-window { background: rgba(2, 6, 23, 0.92); border: 1px solid #334155; border-radius: 8px; font-family: 'Courier New', monospace; overflow: hidden; margin-top: 1rem; }
     .cli-header { background: #0f172a; padding: 0.5rem 1rem; font-size: 0.8rem; color: #94a3b8; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; }
     .cli-output { padding: 1rem; height: 220px; overflow-y: auto; font-size: 0.88rem; color: #e2e8f0; white-space: pre-wrap; }
     .cli-input-bar { display: flex; align-items: center; background: #090d16; padding: 0.6rem 1rem; border-top: 1px solid #1e293b; }
@@ -104,33 +226,44 @@
 
     /* Engine Drag & Drop Sequence */
     .workspace { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.2rem; margin-top: 1rem; }
-    .bank-komponen, .slot-rakit { background: var(--bg-dark); border: 2px dashed #475569; border-radius: 8px; padding: 0.9rem; min-height: 290px; }
+    .bank-komponen, .slot-rakit { background: rgba(15, 23, 42, 0.85); border: 2px dashed #475569; border-radius: 8px; padding: 0.9rem; min-height: 290px; }
     .slot-rakit { border-color: var(--accent); counter-reset: pin-counter; }
     .item-drag { background: #263349; border: 1px solid #475569; color: #f8fafc; padding: 0.55rem 0.8rem; margin-bottom: 0.45rem; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.86rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
     .slot-rakit .item-drag::before { counter-increment: pin-counter; content: attr(data-prefix) " " counter(pin-counter); background: var(--accent); color: #0c4a6e; font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
 
     /* Form Lab */
-    .lab-form-grid { display: grid; gap: 1rem; margin-top: 1rem; background: var(--bg-dark); padding: 1.1rem; border-radius: 8px; border: 1px solid var(--border); }
+    .lab-form-grid { display: grid; gap: 1rem; margin-top: 1rem; background: rgba(15, 23, 42, 0.85); padding: 1.1rem; border-radius: 8px; border: 1px solid var(--border); }
     .lab-field label { display: block; font-size: 0.88rem; font-weight: 600; color: #e2e8f0; margin-bottom: 0.35rem; }
 
-    .checklist-tugas { background: #0f172a; padding: 0.9rem 1rem; border-radius: 8px; border-left: 4px solid var(--warning); margin-top: 1rem; font-size: 0.88rem; }
+    .checklist-tugas { background: rgba(15, 23, 42, 0.88); padding: 0.9rem 1rem; border-radius: 8px; border-left: 4px solid var(--warning); margin-top: 1rem; font-size: 0.88rem; }
     .task-done { color: #4ade80; text-decoration: line-through; opacity: 0.8; }
+    .anti-copy-badge { display: inline-block; font-size: 0.72rem; background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); padding: 2px 8px; border-radius: 4px; margin-bottom: 0.5rem; }
+
+    /* Daftar Soal Evaluasi (5 Soal) */
+    .eval-item-card { background: rgba(15, 23, 42, 0.88); border: 1px solid #334155; border-left: 3px solid var(--accent); border-radius: 8px; padding: 1rem; margin-bottom: 0.9rem; }
+    .eval-item-card label { display: block; font-size: 0.9rem; font-weight: 600; color: #e2e8f0; margin-bottom: 0.5rem; }
+    .eval-badge-num { background: #0c4a6e; color: #38bdf8; font-size: 0.75rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; margin-right: 0.4rem; }
 
     /* Tombol & Log */
     .btn-group { display: flex; gap: 0.8rem; margin-top: 1.2rem; }
     button.action-btn { padding: 0.75rem 1.2rem; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.92rem; }
     .btn-uji { background: var(--success); color: #064e3b; flex: 2; }
     .btn-reset { background: #64748b; color: #fff; flex: 1; }
-    .btn-kirim { background: var(--accent); color: #0c4a6e; width: 100%; margin-top: 1rem; font-size: 0.98rem; }
+    .btn-kirim { background: var(--accent); color: #0c4a6e; width: 100%; margin-top: 0.6rem; font-size: 0.98rem; }
     .btn-ai-submit { background: linear-gradient(135deg, #9333ea, #4f46e5); color: #fff; width: 100%; margin-top: 0.5rem; }
     .btn-ai-submit:disabled { opacity: 0.6; cursor: wait; }
-    .log-box { background: #020617; font-family: monospace; padding: 0.9rem; border-radius: 6px; margin-top: 1rem; color: #a7f3d0; border: 1px solid var(--border); font-size: 0.86rem; }
-    .refleksi-box { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--border); display: none; }
+    .log-box { background: rgba(2, 6, 23, 0.9); font-family: monospace; padding: 0.9rem; border-radius: 6px; margin-top: 1rem; color: #a7f3d0; border: 1px solid var(--border); font-size: 0.86rem; }
+    .refleksi-box { margin-top: 1.2rem; border-top: 2px solid var(--accent); display: none; }
     .lab-section { display: none; }
     .lab-section.active { display: block; }
   </style>
 </head>
 <body>
+
+  <!-- Lapisan Atmosfer & Efek Cuaca Dinamis -->
+  <div class="time-atmosphere-overlay"></div>
+  <div class="fog-layer"></div>
+  <canvas id="weatherCanvas"></canvas>
 
   <div class="hover-sensor" onmouseenter="bukaSidebar()"></div>
 
@@ -143,7 +276,16 @@
         <span>👩‍🏫</span> <span id="labelTopGuru">Portal Guru (Sign In / Buat ATP)</span>
       </button>
     </div>
-    <div class="active-breadcrumb" id="topbarInfo">Memuat data siswa & kurikulum...</div>
+    <div class="topbar-right">
+      <select id="weatherModeSelect" class="weather-pill" title="Suasana Atmosfer Waktu" onchange="ubahSuasanaManual(this.value)">
+        <option value="auto">🕒 Suasana Otomatis (Sesuai Jam)</option>
+        <option value="pagi">🌫️ Pagi: Berkabut & Embun</option>
+        <option value="siang">🌧️ Siang: Hujan Turun</option>
+        <option value="sore">❄️ Sore: Salju & Kristal Es</option>
+        <option value="malam">✨ Malam: Kunang-kunang</option>
+      </select>
+      <div class="active-breadcrumb" id="topbarInfo">Memuat data siswa & kurikulum...</div>
+    </div>
   </header>
 
   <!-- SIDEBAR DINAMIS -->
@@ -158,7 +300,7 @@
     <div id="dynamicSidebarContainer"></div>
   </aside>
 
-  <!-- MODAL PORTAL GURU -->
+  <!-- MODAL PORTAL GURU (Copy-Paste tetap aktif di area Guru) -->
   <div class="modal-backdrop" id="modalGuru">
     <div class="modal-card">
       <h2>
@@ -194,7 +336,7 @@
             </div>
             <div class="form-group">
               <label>Mata Pelajaran Utama:</label>
-              <input type="text" id="up_mapel" placeholder="Contoh: TKJ / RPL / Akuntansi">
+              <input type="text" id="up_mapel" placeholder="Contoh: Teknik Komputer dan Jaringan">
             </div>
           </div>
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.8rem;">
@@ -241,7 +383,7 @@
           <button type="button" class="action-btn btn-uji" style="padding:0.45rem 0.9rem; font-size:0.84rem;" onclick="prosesUpdateApiKey()">Simpan API Key Baru</button>
         </div>
 
-        <h3 style="font-size:1rem; color:#e9d5ff; margin:0 0 0.7rem 0;">✨ Buat Simulasi LKPD Baru dengan Gemini AI</h3>
+        <h3 style="font-size:1rem; color:#e9d5ff; margin:0 0 0.7rem 0;">✨ Buat Simulasi LKPD Baru (Otomatis 5 Soal Evaluasi)</h3>
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.8rem;">
           <div class="form-group">
@@ -285,16 +427,16 @@
         </div>
 
         <button type="button" class="action-btn btn-ai-submit" id="btnGenerateAI" onclick="generateAtpDenganGemini()">
-          ✨ Generate Simulasi LKPD dengan API Key Saya
+          ✨ Generate Simulasi LKPD + 5 Soal Evaluasi
         </button>
       </div>
     </div>
   </div>
 
-  <!-- AREA KERJA UTAMA SISWA -->
-  <main class="main-content" onclick="tutupSidebar()">
+  <!-- AREA KERJA UTAMA SISWA (DILINDUNGI ANTI COPY-PASTE) -->
+  <main class="main-content" id="areaLkpdSiswa" onclick="tutupSidebar()">
 
-    <!-- IDENTITAS SISWA: DROPDOWN KELAS -> DROPDOWN NAMA -> NISN OTOMATIS -->
+    <!-- IDENTITAS SISWA -->
     <div class="panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
         <strong style="color:var(--accent);">Identitas Peserta Didik</strong>
@@ -322,12 +464,15 @@
 
     <!-- ENGINE 1: CLI SIMULATOR -->
     <div id="sec-cli" class="panel lab-section">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
         <h2 id="title-cli">Judul Sub-ATP</h2>
         <span>Uji: <strong id="uji-cli" style="color:var(--accent);">0</strong>x</span>
       </div>
       <div class="tp-banner" id="tp-cli"></div>
-      <div class="checklist-tugas" id="tasks-cli"></div>
+      <div class="checklist-tugas">
+        <span class="anti-copy-badge">🔒 Mode Praktik Mandiri: Copy-Paste dinonaktifkan, ketik perintah secara manual</span>
+        <div id="tasks-cli"></div>
+      </div>
 
       <div class="cli-window">
         <div class="cli-header">
@@ -337,7 +482,7 @@
         <div class="cli-output" id="cli-output"></div>
         <div class="cli-input-bar">
           <span class="cli-prompt" id="cli-prompt">$</span>
-          <input type="text" class="cli-input" id="cli-input" placeholder="Ketik perintah CLI lalu tekan Enter..." onkeydown="if(event.key==='Enter') runUniversalCli()">
+          <input type="text" class="cli-input" id="cli-input" autocomplete="off" spellcheck="false" placeholder="Ketik manual perintah CLI lalu tekan Enter..." onkeydown="if(event.key==='Enter') runUniversalCli()">
         </div>
       </div>
 
@@ -391,20 +536,287 @@
       <div class="log-box" id="log-form">> Lengkapi parameter di atas lalu klik Validasi.</div>
     </div>
 
-    <!-- PANEL REFLEKSI & KIRIM NILAI -->
+    <!-- PANEL EVALUASI & ANALISIS PRAKTIK (MINIMAL 5 SOAL) -->
     <div class="panel refleksi-box" id="refleksiBox">
-      <label for="jawabanRefleksi" style="display:block; font-weight:700; margin-bottom:0.4rem; color:var(--accent);">
-        Pertanyaan Analisis Praktik (<span id="labelSkenarioRefleksi"></span>):
-      </label>
-      <p id="teksSoalRefleksi" style="font-size:0.9rem; color:#cbd5e1; margin-top:0;"></p>
-      <textarea id="jawabanRefleksi" rows="3" placeholder="Tuliskan analisis singkat Anda di sini sebelum mengirim nilai..."></textarea>
-      <button type="button" class="action-btn btn-kirim" id="btnKirim" onclick="kirimKeSpreadsheet()">Simpan Hasil Praktik & Refleksi ke Database Guru</button>
+      <div style="margin-bottom: 1rem;">
+        <strong style="font-size:1.05rem; color:var(--accent);">
+          📝 Evaluasi & Analisis Hasil Simulasi (<span id="labelSkenarioRefleksi"></span>)
+        </strong>
+        <p style="font-size:0.85rem; color:#cbd5e1; margin:0.2rem 0 0 0;">
+          Jawab seluruh pertanyaan evaluasi di bawah ini berdasarkan simulasi yang baru Anda selesaikan sebelum menyimpan nilai.
+        </p>
+      </div>
+
+      <div id="daftarSoalEvaluasi"></div>
+
+      <button type="button" class="action-btn btn-kirim" id="btnKirim" onclick="kirimKeSpreadsheet()">Simpan Hasil Praktik & Jawaban Evaluasi ke Database Guru</button>
     </div>
 
   </main>
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbx-EzsfjyRSY3OCRwl_EiZdDJuV-eYPWCKHSLg_9wFqdt-b5P1GBvH8kn7XxYNabMMYSQ/exec";
+
+  /* =========================================================
+     1. PROTEKSI ANTI COPY-PASTE KHUSUS HALAMAN LKPD SISWA
+     ========================================================= */
+  (function aktifkanProteksiLkpdSiswa() {
+    const areaSiswa = document.getElementById('areaLkpdSiswa');
+    if (!areaSiswa) return;
+
+    // Blokir klik kanan, copy, cut, paste, dan seleksi teks di area siswa
+    ['copy', 'cut', 'paste', 'contextmenu', 'selectstart'].forEach(evtName => {
+      areaSiswa.addEventListener(evtName, function(e) {
+        e.preventDefault();
+        if (evtName === 'paste' || evtName === 'copy') {
+          Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'warning',
+            title: 'Fitur Copy-Paste dinonaktifkan pada LKPD Siswa!',
+            showConfirmButton: false,
+            timer: 2000,
+            background: '#1e293b',
+            color: '#fbbf24'
+          });
+        }
+      });
+    });
+
+    // Blokir pintasan Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A di area siswa
+    areaSiswa.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && ['c', 'v', 'x', 'a'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+      }
+    });
+  })();
+
+  /* =========================================================
+     2. MESIN ANIMASI ATMOSFER & CUACA DINAMIS SESUAI WAKTU
+        - Pagi (05:00-10:59): Berkabut + Tetesan Embun
+        - Siang (11:00-14:59): Hujan Turun
+        - Sore (15:00-17:59): Salju Turun & Kristal Salju
+        - Malam (18:00-04:59): Remang-remang Cahaya Kunang-kunang
+     ========================================================= */
+  const WeatherEngine = {
+    canvas: null,
+    ctx: null,
+    modeOverride: 'auto',
+    activePhase: 'pagi',
+    particles: [],
+    width: 0,
+    height: 0,
+
+    init() {
+      this.canvas = document.getElementById('weatherCanvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.resize();
+      window.addEventListener('resize', () => this.resize());
+      this.applyTimePhase();
+      // Cek pergantian jam otomatis setiap 1 menit
+      setInterval(() => {
+        if (this.modeOverride === 'auto') this.applyTimePhase();
+      }, 60000);
+      this.animate();
+    },
+
+    resize() {
+      this.width = this.canvas.width = window.innerWidth;
+      this.height = this.canvas.height = window.innerHeight;
+    },
+
+    detectCurrentPhase() {
+      if (this.modeOverride !== 'auto') return this.modeOverride;
+      const jam = new Date().getHours();
+      if (jam >= 5 && jam < 11) return 'pagi';
+      if (jam >= 11 && jam < 15) return 'siang';
+      if (jam >= 15 && jam < 18) return 'sore';
+      return 'malam';
+    },
+
+    applyTimePhase() {
+      const phase = this.detectCurrentPhase();
+      this.activePhase = phase;
+      document.body.classList.remove('waktu-pagi', 'waktu-siang', 'waktu-sore', 'waktu-malam');
+      document.body.classList.add('waktu-' + phase);
+      this.spawnParticles(phase);
+    },
+
+    spawnParticles(phase) {
+      this.particles = [];
+      if (phase === 'pagi') {
+        // Tetesan embun pagi berkilau jatuh perlahan
+        for (let i = 0; i < 45; i++) {
+          this.particles.push({
+            type: 'dew',
+            x: Math.random() * this.width,
+            y: Math.random() * this.height,
+            r: 2 + Math.random() * 3.5,
+            vy: 0.6 + Math.random() * 1.1,
+            vx: (Math.random() - 0.5) * 0.25,
+            alpha: 0.35 + Math.random() * 0.45
+          });
+        }
+      } else if (phase === 'siang') {
+        // Hujan turun dengan kemiringan alami
+        for (let i = 0; i < 130; i++) {
+          this.particles.push({
+            type: 'rain',
+            x: Math.random() * this.width,
+            y: Math.random() * this.height,
+            len: 14 + Math.random() * 16,
+            vy: 9 + Math.random() * 6,
+            vx: -1.8 - Math.random() * 1.2,
+            alpha: 0.25 + Math.random() * 0.35
+          });
+        }
+      } else if (phase === 'sore') {
+        // Kombinasi butiran salju lembut + kristal salju 6 sisi
+        for (let i = 0; i < 55; i++) {
+          this.particles.push({
+            type: 'snow',
+            x: Math.random() * this.width,
+            y: Math.random() * this.height,
+            r: 1.8 + Math.random() * 3,
+            vy: 0.9 + Math.random() * 1.4,
+            drift: Math.random() * Math.PI * 2,
+            alpha: 0.5 + Math.random() * 0.45
+          });
+        }
+        for (let i = 0; i < 24; i++) {
+          this.particles.push({
+            type: 'crystal',
+            x: Math.random() * this.width,
+            y: Math.random() * this.height,
+            size: 7 + Math.random() * 7,
+            vy: 0.7 + Math.random() * 1.1,
+            angle: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.025,
+            drift: Math.random() * Math.PI * 2,
+            alpha: 0.6 + Math.random() * 0.35
+          });
+        }
+      } else if (phase === 'malam') {
+        // Kunang-kunang malam bercahaya keemasan melayang
+        for (let i = 0; i < 42; i++) {
+          this.particles.push({
+            type: 'firefly',
+            x: Math.random() * this.width,
+            y: Math.random() * this.height,
+            r: 2 + Math.random() * 2.8,
+            vx: (Math.random() - 0.5) * 0.7,
+            vy: (Math.random() - 0.5) * 0.6,
+            pulse: Math.random() * Math.PI * 2,
+            pulseSpeed: 0.02 + Math.random() * 0.03
+          });
+        }
+      }
+    },
+
+    drawCrystal(ctx, x, y, size, angle, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = `rgba(224, 242, 254, ${alpha})`;
+      ctx.lineWidth = 1.3;
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -size);
+        // Cabang kristal kecil
+        ctx.moveTo(0, -size * 0.55);
+        ctx.lineTo(size * 0.25, -size * 0.78);
+        ctx.moveTo(0, -size * 0.55);
+        ctx.lineTo(-size * 0.25, -size * 0.78);
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+
+    animate() {
+      const ctx = this.ctx;
+      ctx.clearRect(0, 0, this.width, this.height);
+
+      for (const p of this.particles) {
+        if (p.type === 'dew') {
+          p.y += p.vy;
+          p.x += p.vx;
+          if (p.y > this.height + 10) { p.y = -10; p.x = Math.random() * this.width; }
+
+          // Bentuk tetesan embun berkilau
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - p.r * 1.6);
+          ctx.bezierCurveTo(p.x + p.r, p.y - p.r * 0.3, p.x + p.r, p.y + p.r, p.x, p.y + p.r);
+          ctx.bezierCurveTo(p.x - p.r, p.y + p.r, p.x - p.r, p.y - p.r * 0.3, p.x, p.y - p.r * 1.6);
+          ctx.fillStyle = `rgba(186, 230, 253, ${p.alpha})`;
+          ctx.fill();
+          ctx.restore();
+
+        } else if (p.type === 'rain') {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y > this.height + 20) { p.y = -20; p.x = Math.random() * (this.width + 100); }
+          if (p.x < -20) p.x = this.width + 20;
+
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + p.vx * 1.3, p.y + p.len);
+          ctx.strokeStyle = `rgba(147, 197, 253, ${p.alpha})`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+        } else if (p.type === 'snow') {
+          p.drift += 0.02;
+          p.y += p.vy;
+          p.x += Math.sin(p.drift) * 0.6;
+          if (p.y > this.height + 10) { p.y = -10; p.x = Math.random() * this.width; }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+          ctx.fill();
+
+        } else if (p.type === 'crystal') {
+          p.drift += 0.015;
+          p.y += p.vy;
+          p.x += Math.sin(p.drift) * 0.8;
+          p.angle += p.spin;
+          if (p.y > this.height + 15) { p.y = -15; p.x = Math.random() * this.width; }
+
+          this.drawCrystal(ctx, p.x, p.y, p.size, p.angle, p.alpha);
+
+        } else if (p.type === 'firefly') {
+          p.pulse += p.pulseSpeed;
+          p.x += p.vx + Math.sin(p.pulse * 0.7) * 0.3;
+          p.y += p.vy + Math.cos(p.pulse * 0.5) * 0.3;
+          if (p.x < 0) p.x = this.width;
+          if (p.x > this.width) p.x = 0;
+          if (p.y < 0) p.y = this.height;
+          if (p.y > this.height) p.y = 0;
+
+          const glow = 0.25 + ((Math.sin(p.pulse) + 1) / 2) * 0.75;
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 5);
+          grad.addColorStop(0, `rgba(254, 240, 138, ${glow})`);
+          grad.addColorStop(0.4, `rgba(250, 204, 21, ${glow * 0.45})`);
+          grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 5, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+        }
+      }
+
+      requestAnimationFrame(() => this.animate());
+    }
+  };
+
+  function ubahSuasanaManual(val) {
+    WeatherEngine.modeOverride = val;
+    WeatherEngine.applyTimePhase();
+  }
 
   function swalNotif(icon, title, htmlText, focusId = null) {
     return Swal.fire({
@@ -451,7 +863,6 @@
       return;
     }
 
-    // Ambil daftar kelas unik sesuai urutan di Spreadsheet
     const daftarKelasUnik = [...new Set(DATA_SISWA.map(s => s.kelas))];
     daftarKelasUnik.forEach(kls => {
       const opt = document.createElement('option');
@@ -502,7 +913,7 @@
   }
 
   /* =========================================================
-     MANAJEMEN SESI GURU (SIGN IN / SIGN UP / BYOK API KEY)
+     MANAJEMEN SESI GURU
      ========================================================= */
   let sesiGuru = JSON.parse(sessionStorage.getItem('sesiGuruLKPD') || 'null');
 
@@ -662,7 +1073,7 @@
   }
 
   /* =========================================================
-     KURIKULUM & SINKRONISASI DATA DARI SPREADSHEET
+     KURIKULUM BAWAAN (DENGAN 5 SOAL EVALUASI LENGKAP)
      ========================================================= */
   const KURIKULUM = {
     mt_ip: {
@@ -679,7 +1090,13 @@
         { teks: 'Pasang IP WAN <code>192.168.1.2/24</code> di <code>ether1</code> &rarr; <code>ip address add address=192.168.1.2/24 interface=ether1</code>', keyword: 'ip address add address=192.168.1.2/24 interface=ether1', out: '[OK] IP 192.168.1.2/24 aktif di ether1.' },
         { teks: 'Pasang IP LAN <code>192.168.10.1/24</code> di <code>ether2</code> &rarr; <code>ip address add address=192.168.10.1/24 interface=ether2</code>', keyword: 'ip address add address=192.168.10.1/24 interface=ether2', out: '[OK] IP 192.168.10.1/24 aktif di ether2.' }
       ],
-      refleksi: 'Mengapa pada konfigurasi IP Address MikroTik kita wajib menyertakan notasi prefix (misalnya /24)?'
+      evaluasi: [
+        'Mengapa pada konfigurasi IP Address MikroTik kita wajib menyertakan notasi prefix (misalnya /24) di belakang alamat IP?',
+        'Apa perbedaan fungsi antara alamat IP yang dipasang pada interface WAN (ether1) dengan interface LAN (ether2)?',
+        'Berapa rentang alamat IP host yang valid untuk klien pada jaringan LAN 192.168.10.1/24, dan alamat mana saja yang tidak boleh dipakai klien?',
+        'Jika terjadi konflik IP (IP Conflict) karena IP WAN 192.168.1.2/24 sudah digunakan perangkat lain di jaringan ISP, dampak apa yang akan terjadi pada router?',
+        'Perintah CLI apa yang digunakan pada MikroTik untuk memeriksa dan memastikan seluruh IP Address yang sudah ditambahkan berstatus aktif?'
+      ]
     }
   };
 
@@ -792,11 +1209,11 @@
 
     const btn = document.getElementById('btnGenerateAI');
     btn.disabled = true;
-    btn.innerText = "⏳ Gemini AI sedang menyusun simulasi LKPD...";
+    btn.innerText = "⏳ Gemini AI sedang menyusun simulasi & 5 soal evaluasi...";
 
     Swal.fire({
       title: 'Menyusun Simulasi LKPD...',
-      html: 'Gemini AI sedang merancang skenario praktik dan kunci jawaban otomatis.',
+      html: 'Gemini AI sedang merancang skenario praktik beserta 5 soal evaluasi HOTS.',
       allowOutsideClick: false,
       background: '#1e293b',
       color: '#f8fafc',
@@ -824,7 +1241,7 @@
         renderSidebarDinamis();
         tutupModalGuru();
         pilihATP(newAtp.id);
-        swalNotif('success', 'Simulasi LKPD Siap!', `Modul <b>${newAtp.skenario}</b> berhasil dibuat oleh Gemini AI dan tersimpan di database.`);
+        swalNotif('success', 'Simulasi LKPD Siap!', `Modul <b>${newAtp.skenario}</b> beserta 5 soal evaluasi berhasil dibuat dan disimpan.`);
       } else {
         throw new Error(hasil.pesan || "Gagal membuat simulasi.");
       }
@@ -832,7 +1249,7 @@
       swalNotif('error', 'Gagal Generate Simulasi', e.message);
     } finally {
       btn.disabled = false;
-      btn.innerText = "✨ Generate Simulasi LKPD dengan API Key Saya";
+      btn.innerText = "✨ Generate Simulasi LKPD + 5 Soal Evaluasi";
     }
   }
 
@@ -859,7 +1276,7 @@
       document.getElementById('cli-os-label').innerText = data.osLabel || 'Terminal Simulator';
       document.getElementById('cli-user-label').innerText = `Guru: ${data.pembuatNama || '-'}`;
       document.getElementById('cli-prompt').innerText = data.prompt || '$';
-      document.getElementById('cli-output').innerText = `${data.osLabel || 'Terminal'} siap.\nKetik perintah sesuai daftar tugas di atas lalu tekan Enter.\n`;
+      document.getElementById('cli-output').innerText = `${data.osLabel || 'Terminal'} siap.\nKetik manual perintah sesuai daftar tugas di atas lalu tekan Enter.\n`;
       document.getElementById('log-cli').style.color = "#a7f3d0";
       document.getElementById('log-cli').innerText = "> Selesaikan seluruh tugas pada skenario di atas, lalu klik Verifikasi.";
 
@@ -897,7 +1314,7 @@
           (f.options || []).forEach(opt => { formHtml += `<option value="${opt}">${opt}</option>`; });
           formHtml += `</select>`;
         } else {
-          formHtml += `<input type="text" id="${f.id}" placeholder="${f.placeholder || ''}">`;
+          formHtml += `<input type="text" id="${f.id}" autocomplete="off" placeholder="${f.placeholder || ''}">`;
         }
         formHtml += `</div>`;
       });
@@ -908,24 +1325,57 @@
     tutupSidebar();
   }
 
+  /* =========================================================
+     RENDER 5 SOAL EVALUASI SECARA DINAMIS
+     ========================================================= */
+  function getDaftarSoalEvaluasi(data) {
+    if (Array.isArray(data.evaluasi) && data.evaluasi.length > 0) {
+      return data.evaluasi;
+    }
+    const soalUtama = data.refleksi || `Jelaskan konsep utama dan tujuan dari praktik ${data.skenario}!`;
+    return [
+      soalUtama,
+      `Sebutkan parameter atau komponen paling krusial yang harus diperhatikan agar konfigurasi/langkah pada [${data.skenario}] berjalan tanpa error!`,
+      `Jika setelah melakukan langkah praktik [${data.skenario}] hasilnya gagal atau tidak berfungsi sesuai harapan, langkah pemeriksaan (troubleshooting) apa yang pertama kali Anda lakukan?`,
+      `Bagaimana keterkaitan hasil praktik [${data.skenario}] ini dengan tahapan kerja atau layanan berikutnya pada sistem secara keseluruhan?`,
+      `Berikan satu contoh penerapan nyata di dunia industri/kerja dari kompetensi [${data.skenario}] yang baru Anda simulasikan!`
+    ];
+  }
+
   function updateRefleksiPanel() {
     const data = KURIKULUM[currentATP];
     const box = document.getElementById('refleksiBox');
+    const container = document.getElementById('daftarSoalEvaluasi');
     const btn = document.getElementById('btnKirim');
+
     if (data.berhasil) {
       box.style.display = 'block';
       document.getElementById('labelSkenarioRefleksi').innerText = data.skenario;
-      document.getElementById('teksSoalRefleksi').innerText = data.refleksi;
-      document.getElementById('jawabanRefleksi').value = '';
+
+      const soalList = getDaftarSoalEvaluasi(data);
+      let html = '';
+      soalList.forEach((pertanyaan, idx) => {
+        html += `
+          <div class="eval-item-card">
+            <label for="eval_ans_${idx}">
+              <span class="eval-badge-num">Soal ${idx + 1} / ${soalList.length}</span> ${pertanyaan}
+            </label>
+            <textarea id="eval_ans_${idx}" class="eval-textarea" rows="2" placeholder="Ketik jawaban analisis Anda untuk Soal ${idx + 1}..."></textarea>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+
       btn.disabled = false;
-      btn.innerText = `Simpan Nilai [${data.skenario}] ke Database Guru`;
+      btn.innerText = `Simpan Nilai & ${soalList.length} Jawaban Evaluasi [${data.skenario}] ke Database`;
     } else {
       box.style.display = 'none';
+      container.innerHTML = '';
     }
   }
 
   /* =========================================================
-     ENGINE 1, 2, 3 EXECUTORS & PENGIRIMAN NILAI SISWA
+     ENGINE 1, 2, 3 EXECUTORS
      ========================================================= */
   function runUniversalCli() {
     const data = KURIKULUM[currentATP];
@@ -969,7 +1419,7 @@
     const log = document.getElementById('log-cli');
     if (data.steps.every(Boolean)) {
       data.berhasil = true; log.style.color = "#4ade80";
-      log.innerText = `> SUKSES! Konfigurasi [${data.skenario}] valid dalam ${data.percobaan}x uji.`;
+      log.innerText = `> SUKSES! Konfigurasi [${data.skenario}] valid dalam ${data.percobaan}x uji. Silakan kerjakan 5 soal evaluasi di bawah.`;
     } else {
       data.berhasil = false; log.style.color = "#f87171";
       log.innerText = `> GAGAL: Masih ada langkah pada daftar tugas yang belum diselesaikan.`;
@@ -1008,7 +1458,7 @@
     const susunan = Array.from(slotItems).map(el => el.getAttribute('data-kode'));
     let salah = [];
     for (let i = 0; i < data.kunci.length; i++) if (susunan[i] !== data.kunci[i]) salah.push(`${data.prefix || 'Urutan'} ${i + 1}`);
-    if (salah.length === 0) { data.berhasil = true; log.style.color = "#4ade80"; log.innerText = `> SUKSES (${data.skenario})! Valid dalam ${data.percobaan}x uji.`; }
+    if (salah.length === 0) { data.berhasil = true; log.style.color = "#4ade80"; log.innerText = `> SUKSES (${data.skenario})! Valid dalam ${data.percobaan}x uji. Silakan kerjakan 5 soal evaluasi di bawah.`; }
     else { data.berhasil = false; log.style.color = "#f87171"; log.innerText = `> GAGAL: Kesalahan urutan pada [${salah.join(', ')}].`; }
     updateRefleksiPanel();
   }
@@ -1023,26 +1473,37 @@
     const log = document.getElementById('log-form');
     let salah = [];
     (data.fields || []).forEach((f, idx) => { const val = document.getElementById(f.id).value.trim().toLowerCase(); if (!val.includes(f.kunci.toLowerCase())) salah.push(`Nomor ${idx + 1}`); });
-    if (salah.length === 0) { data.berhasil = true; log.style.color = "#4ade80"; log.innerText = `> SUKSES! Seluruh jawaban valid (${data.percobaan}x uji).`; }
+    if (salah.length === 0) { data.berhasil = true; log.style.color = "#4ade80"; log.innerText = `> SUKSES! Seluruh jawaban valid (${data.percobaan}x uji). Silakan kerjakan 5 soal evaluasi di bawah.`; }
     else { data.berhasil = false; log.style.color = "#f87171"; log.innerText = `> GAGAL: Jawaban pada [${salah.join(', ')}] belum tepat.`; }
     updateRefleksiPanel();
   }
 
+  /* =========================================================
+     KIRIM NILAI & GABUNGAN 5 JAWABAN EVALUASI KE SPREADSHEET
+     ========================================================= */
   async function kirimKeSpreadsheet() {
     const kelas = document.getElementById('kelas').value.trim();
     const nama = document.getElementById('nama').value.trim();
     const nis = document.getElementById('nis').value.trim();
-    const refleksi = document.getElementById('jawabanRefleksi').value.trim();
     const data = KURIKULUM[currentATP];
 
     if (!kelas || !nama || !nis) {
       swalNotif('warning', 'Identitas Belum Dipilih', 'Silakan pilih <b>Kelas</b> dan <b>Nama Murid</b> terlebih dahulu pada panel Identitas Peserta Didik!', !kelas ? 'kelas' : 'nama');
       return;
     }
-    if (!refleksi) {
-      swalNotif('warning', 'Refleksi Masih Kosong', 'Harap isi jawaban <b>Pertanyaan Analisis Praktik</b> terlebih dahulu!', 'jawabanRefleksi');
-      return;
+
+    const textareas = document.querySelectorAll('.eval-textarea');
+    const gabunganJawaban = [];
+    for (let i = 0; i < textareas.length; i++) {
+      const ans = textareas[i].value.trim();
+      if (!ans) {
+        swalNotif('warning', `Soal ${i + 1} Belum Dijawab`, `Harap isi jawaban untuk <b>Soal ${i + 1}</b> terlebih dahulu sebelum mengirim nilai!`, textareas[i].id);
+        return;
+      }
+      gabunganJawaban.push(`[${i + 1}] ${ans}`);
     }
+
+    const refleksiTerformat = gabunganJawaban.join('\n');
 
     const btn = document.getElementById('btnKirim');
     btn.disabled = true; btn.innerText = "Menyimpan ke Google Spreadsheet...";
@@ -1058,23 +1519,24 @@
           skenario: data.skenario,
           berhasil: data.berhasil,
           percobaan: data.percobaan,
-          refleksi
+          refleksi: refleksiTerformat
         })
       });
       const hasil = await res.json();
       if (hasil.status === 'success') {
         const navBtn = document.getElementById('nav-' + currentATP);
         if (navBtn) navBtn.classList.add('done');
-        swalNotif('success', 'Nilai Tersimpan!', `<b>${nama}</b> (${kelas})<br>${hasil.pesan}<br>Skor Akhir Praktik: <b style="font-size:1.3rem; color:#4ade80;">${hasil.skor}</b>`);
-        btn.innerText = `✓ Nilai [${data.skenario}] Tersimpan`;
+        swalNotif('success', 'Nilai & Evaluasi Tersimpan!', `<b>${nama}</b> (${kelas})<br>${hasil.pesan}<br>Skor Akhir Praktik: <b style="font-size:1.3rem; color:#4ade80;">${hasil.skor}</b>`);
+        btn.innerText = `✓ Nilai & 5 Jawaban Evaluasi [${data.skenario}] Tersimpan`;
       } else throw new Error(hasil.pesan);
     } catch (e) {
       swalNotif('error', 'Gagal Menyimpan Data', e.message);
       btn.disabled = false;
-      btn.innerText = `Simpan Nilai [${data.skenario}] ke Database Guru`;
+      btn.innerText = `Simpan Nilai & Jawaban Evaluasi [${data.skenario}] ke Database Guru`;
     }
   }
 
+  WeatherEngine.init();
   muatDataAwalDariSpreadsheet();
 </script>
 </body>
